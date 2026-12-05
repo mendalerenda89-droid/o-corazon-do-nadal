@@ -52,7 +52,7 @@ h1{font-family:'Cinzel Decorative',serif;color:#E2B663;font-size:clamp(30px,6vw,
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { PANTALLAS, FONDO_ESPERA, crearSync, crearReproductor } from "./multimedia.js";
+import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, crearSync, crearReproductor, cronoSeguir } from "./multimedia.js";
 
 const SESION = "navidad_lugo"; // ← igual que en jugador.html y maestro.html
 const me = new URLSearchParams(location.search).get("p");
@@ -101,14 +101,22 @@ function arrancar() {
   const latido = extra => { ultimoEnvio = Date.now(); guardar({ pantallas: { [me]: { visto: Date.now(), ...rep.estado, ...(extra || {}) } } }); };
   const rep = crearReproductor({
     me, estilo: "pantalla", guardar,
-    onCambio: i => { pintar(); latido(i.ultimo ? { ultimo: i.ultimo } : null); },
+    onCambio: i => {
+      pintar(); latido(i.ultimo ? { ultimo: i.ultimo } : null);
+      // al acabar la intro, el reloj del juego echa a andar
+      if (i.ultimo && i.ultimo.clave === "intro" && ESTADOS_FIN.includes(i.ultimo.estado)) {
+        const u = cronoSeguir(ultimoDoc, "intro"); if (u) guardar(u);
+      }
+    },
   });
   setInterval(() => { if (Date.now() - ultimoEnvio > 25000) latido(); }, 5000);
 
   const sync = crearSync(me);
+  let ultimoDoc = {};
   onSnapshot(ref, snap => {
     conectado = true; pintar();
-    rep.ejecutar(sync(snap.exists() ? snap.data() : {}));
+    ultimoDoc = snap.exists() ? snap.data() : {};
+    rep.ejecutar(sync(ultimoDoc));
   }, e => { conectado = false; pintar(); console.error(e); });
 
   // Activar sonido (un toque) + pantalla completa + que no se apague

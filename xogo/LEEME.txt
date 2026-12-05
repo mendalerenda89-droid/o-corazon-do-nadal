@@ -63,6 +63,11 @@ Qué pasa solo:
   - En la tablet, el capitán espera a que el espíritu termine de dar la enhorabuena.
   - Al resolver todas, el VÍDEO FINAL sale en la pantalla de la sala 3; la tablet pone
     «Mirad la pantalla» y, al acabar el vídeo, la frase final. (VIDEO_FINAL en multimedia.js.)
+  - EL RELOJ: no corre mientras se ve la introducción. Arranca cuando la intro termina (o si la paras).
+    Si el proyector no avisa (apagado, recargado…), el maestro muestra «▶ Arrancar el reloj ya»
+    y, por seguridad, arranca solo a los 90 segundos (INTRO.max_seg en multimedia.js).
+    Con el vídeo final el reloj ya está parado, porque se han resuelto todas las pruebas.
+    La pausa del maestro ahora para el tiempo de verdad: al reanudar sigue donde estaba.
   - Reset o nueva partida → todas las pantallas se paran.
   - Si recargas una pantalla a mitad de partida, no repite lo que ya sonó.
 

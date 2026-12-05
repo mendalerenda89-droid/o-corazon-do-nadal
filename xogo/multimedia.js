@@ -27,6 +27,8 @@ export const INTRO = {
   archivo: "media/intro.mp4",
   titulo: "Introducción",
   al_iniciar: true,          // false = solo cuando lo lances a mano desde el maestro
+  parar_reloj: true,         // el reloj del juego no corre mientras se ve la intro
+  max_seg: 90,               // por seguridad: si el proyector no avisa, el reloj arranca solo pasado este tiempo
 };
 
 // Qué suena al resolver cada prueba (el número es el id de la prueba en jugador.html)
@@ -69,6 +71,32 @@ export const ESCOTILLA_REDONDA = true;
 export const esAudio = a => /\.(mp3|m4a|aac|wav|ogg|oga|opus)(\?|#|$)/i.test(a || "");
 export const pantallaDe = it => (it && (it.pantalla || SALA_PANTALLA[it.sala])) || "";
 const VIDEO_FINAL_DEFECTO = "video_final.mp4";
+export const ESTADOS_FIN = ["terminado", "error", "parado", "interrumpido", "saltado"];
+
+// ── Reloj del juego con paradas (pausa del maestro, intro…) ──
+// crono_parado: { pausa: ms, intro: ms }  → >0 = parado desde ese momento (todas las paradas comparten el mismo inicio)
+// pausa_acum_ms: tiempo total que el reloj ha estado parado
+const paradasActivas = d => Object.values((d && d.crono_parado) || {}).filter(v => v > 0);
+export const cronoParado = d => paradasActivas(d).length > 0;
+export function cronoTranscurridoMs(d, ahora = Date.now()) {
+  if (!d || !d.inicio_ms) return 0;
+  const act = paradasActivas(d);
+  const ref = act.length ? Math.min(...act) : ahora;
+  return ref - d.inicio_ms - (d.pausa_acum_ms || 0);   // puede ser negativo si el maestro sumó minutos
+}
+export function cronoParar(d, motivo, ahora = Date.now()) {
+  const cp = (d && d.crono_parado) || {};
+  if (cp[motivo] > 0) return null;
+  const act = paradasActivas(d);
+  return { crono_parado: { [motivo]: act.length ? Math.min(...act) : ahora } };
+}
+export function cronoSeguir(d, motivo, ahora = Date.now()) {
+  const cp = (d && d.crono_parado) || {};
+  if (!(cp[motivo] > 0)) return null;
+  const otras = Object.entries(cp).filter(([k, v]) => k !== motivo && v > 0);
+  if (otras.length) return { crono_parado: { [motivo]: 0 } };
+  return { crono_parado: { [motivo]: 0 }, pausa_acum_ms: (d.pausa_acum_ms || 0) + Math.max(0, ahora - cp[motivo]) };
+}
 
 // Decide qué hacer con cada cambio del documento de Firebase.
 // La primera lectura solo memoriza el estado: si se recarga la página no se repite nada.
@@ -78,7 +106,7 @@ export function crearSync(me) {
     d = d || {};
     const acts = [];
     const res = (d.resueltas || []).map(Number);
-    const inicio = d.inicio_ms || null;
+    const inicio = d.partida_id || null;   // cambia solo al iniciar o resetear
     const cmd = d.media_cmd || null, cmdTs = (cmd && cmd.ts) || 0;
     const vTs = d.video_cmd_ts || 0;
     const finalAqui = VIDEO_FINAL.pantalla === me;
@@ -189,7 +217,7 @@ export function crearReproductor({ me, estilo = "pantalla", guardar = () => {}, 
   let cola = [], actual = null, sonidoOk = false, guardia = null, gen = 0;
 
   const info = () => ({ sonido: sonidoOk, reproduciendo: actual ? actual.titulo || actual.archivo : "", cola: cola.length });
-  const avisar = (estado, it) => onCambio({ ...info(), ultimo: it ? { titulo: it.titulo || it.archivo, archivo: it.archivo, estado, ts: Date.now() } : null });
+  const avisar = (estado, it) => onCambio({ ...info(), ultimo: it ? { titulo: it.titulo || it.archivo, archivo: it.archivo, clave: it.clave || "", estado, ts: Date.now() } : null });
 
   function medio() { return actual && esAudio(actual.archivo) ? audio : video; }
   function limpiar() {

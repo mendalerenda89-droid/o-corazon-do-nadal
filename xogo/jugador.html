@@ -410,7 +410,7 @@ import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { crearEspirito, decidirPista, extraPista, entradaLog, FRASES, norm as normE, algunha, nomeado, ao_chou }
   from "./espirito-core.js";   // o Espírito do Nadal (pistas e frases: espirito-core.js)
-import { crearSync, crearReproductor, VIDEO_FINAL } from "./multimedia.js"; // vídeos y audios de la escotilla (sala 2)
+import { crearSync, crearReproductor, VIDEO_FINAL, ESTADOS_FIN, cronoTranscurridoMs, cronoSeguir } from "./multimedia.js"; // vídeos y audios de la escotilla (sala 2)
 
 // ══════════════════════════════════════════════
 // PROBAS DE «O CORAZÓN DO NADAL» — edita aquí
@@ -620,7 +620,7 @@ function iniciarCrono(){
   if(cronoInterval)clearInterval(cronoInterval);
   cronoInterval=setInterval(()=>{
     if(!juegoActivo||pausado||tiempoAgotado||!tiempoInicio||todasResueltas())return;
-    const elapsed=Math.floor((Date.now()-tiempoInicio)/1000);
+    const elapsed=Math.floor(cronoTranscurridoMs({...espDoc,inicio_ms:tiempoInicio})/1000); // no cuenta pausas ni la intro
     const left=Math.max(0,DURACION-elapsed);
     const m=Math.floor(left/60), s=left%60;
     const disp=document.getElementById('crono-j');
@@ -1195,7 +1195,8 @@ const mmRep = crearReproductor({
     while(window.speechSynthesis&&speechSynthesis.speaking&&Date.now()-t0<12000) await new Promise(r=>setTimeout(r,250));
     document.getElementById('modal').classList.remove('show');
   },
-  onCambio: i=>mmLatido(i.ultimo?{ultimo:i.ultimo}:null),
+  onCambio: i=>{ mmLatido(i.ultimo?{ultimo:i.ultimo}:null);
+    if(i.ultimo&&i.ultimo.clave==='intro'&&ESTADOS_FIN.includes(i.ultimo.estado)){ const u=cronoSeguir(espDoc,'intro'); if(u) guardar(u); } },
 });
 setInterval(()=>{ if(db&&Date.now()-mmUltimoEnvio>25000) mmLatido(); },5000);
 // el primer toque en la tablet (por ejemplo «Despertar al espíritu») deja sonar los vídeos solos
