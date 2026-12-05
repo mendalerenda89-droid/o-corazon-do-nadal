@@ -69,6 +69,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 #esp-boot .btn{margin-top:10px;padding:16px 34px;border:1px solid var(--joy);border-radius:40px;color:var(--joy);font-family:'Cinzel',serif;letter-spacing:3px;animation:espLat 2s ease-in-out infinite}
 @keyframes espLat{50%{box-shadow:0 0 30px rgba(226,182,99,.45)}}
 #esp-boot.gone{opacity:0;pointer-events:none;transition:opacity .8s}
+/* sin espíritu: la tablet solo sirve para escribir las soluciones */
+body.sin-espiritu .esp-stage,body.sin-espiritu .esp-titulo,body.sin-espiritu .esp-estado,body.sin-espiritu .esp-preg,body.sin-espiritu .esp-resp,body.sin-espiritu .esp-axuda{display:none}
+.tab-titulo{display:none;font-family:'Cinzel Decorative',serif;color:var(--joy);font-size:clamp(24px,4vw,38px);margin:14px 0 4px}
+.tab-sub{display:none;font-family:'Cinzel',serif;color:var(--text-dim);font-size:14px;letter-spacing:1px}
+body.sin-espiritu .tab-titulo,body.sin-espiritu .tab-sub{display:block}
 .pcard.recien{background:rgba(63,207,122,.18)!important;border-color:var(--green)!important;box-shadow:0 0 0 3px rgba(63,207,122,.35),0 0 30px rgba(63,207,122,.35);animation:recien 4s ease forwards}
 @keyframes recien{0%{transform:scale(1)}8%{transform:scale(1.06)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.92)}}
 .pcard.erro{animation:erro .5s ease;border-color:var(--red)!important}
@@ -260,6 +265,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 <div class="wrap">
   <div class="cabecera">
     <div class="eyebrow">O Corazón do Nadal · El misterio del Tesoro Helado</div>
+    <div class="tab-titulo">El Corazón de la Navidad</div>
+    <div class="tab-sub">Tocad una prueba y escribid su solución</div>
     <div class="esp-stage" id="esp-stage"><canvas id="esp-cv"></canvas></div>
     <div class="esp-titulo">Espíritu de la Navidad</div>
     <div class="esp-estado" id="esp-estado">Durmiendo</div>
@@ -410,7 +417,7 @@ import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { crearEspirito, decidirPista, extraPista, entradaLog, FRASES, norm as normE, algunha, nomeado, ao_chou }
   from "./espirito-core.js";   // o Espírito do Nadal (pistas e frases: espirito-core.js)
-import { crearSync, crearReproductor, VIDEO_FINAL, ESTADOS_FIN, cronoTranscurridoMs, cronoSeguir } from "./multimedia.js"; // vídeos y audios de la escotilla (sala 2)
+import { crearSync, crearReproductor, VIDEO_FINAL, ESTADOS_FIN, cronoTranscurridoMs, cronoSeguir, ESPIRITU_ACTIVO } from "./multimedia.js"; // vídeos y audios de la escotilla (sala 2)
 
 // ══════════════════════════════════════════════
 // PROBAS DE «O CORAZÓN DO NADAL» — edita aquí
@@ -471,10 +478,10 @@ const PRUEBAS=[
     alias:["reloj","relojes","reloxo"],
     titulo:"El reloj del capitán",
     emoji:"🕰️",
-    tipo:"reloxo",
-    inst:"En el camarote del capitán hay un reloj de bolsillo congelado. Abridlo en la tablet, dadle cuerda y desmontad sus piezas: el capitán grabó un número bajo cada una. Los puntos indican el orden.",
+    tipo:"acertijo",   // el reloj es físico, está en la sala 2 (para volver al reloj 3D de la tablet: tipo "reloxo")
+    inst:"En el camarote del capitán hay un reloj congelado. Encontradlo y descubrid el código de 4 cifras que esconde.",
     respuesta:"2612",
-    ayuda:"Hay 4 números escondidos bajo el tambor, el rodaje, el escape y el volante.",
+    ayuda:"El código son 4 cifras. Mirad bien el reloj del camarote.",
     cel:"¡Tic-tac! El tiempo del capitán ya es vuestro."
   },
   {
@@ -1166,9 +1173,16 @@ async function espResponder(texto){
   espRexistrar(texto,d.r,d.tipo,d.fase,d.nivel,extraPista(d,espDoc));
 }
 
+if(!ESPIRITU_ACTIVO){
+  document.body.classList.add('sin-espiritu');
+  $e('esp-boot').querySelector('.t').textContent='El Corazón de la Navidad';
+  $e('esp-boot').querySelector('.btn').textContent='✦ TOCAR PARA EMPEZAR ✦';
+}
 $e('esp-boot').addEventListener('click',async()=>{
-  espBooted=true; $e('esp-boot').classList.add('gone');
+  $e('esp-boot').classList.add('gone');
   try{ await document.documentElement.requestFullscreen(); }catch(e){}
+  if(!ESPIRITU_ACTIVO) return;   // sin espíritu: la tablet solo es para escribir soluciones
+  espBooted=true;
   await esp.espertar();
   espAmosar('','Tocadme y llamadme por mi nombre…');
 });

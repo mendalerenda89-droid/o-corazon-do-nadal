@@ -294,7 +294,7 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
   </div>
 
   <!-- RELOXO DO CAPITÁN -->
-  <div class="sec">
+  <div class="sec" id="sec-reloxo">
     <div class="sec-title">🕰 Reloxo do capitán · tablet del jugador</div>
     <div class="rx-grid">
       <div class="rx-card"><div class="rx-lbl">Estado</div><div class="rx-val" id="rx-estado">❄ Xeado</div></div>
@@ -349,7 +349,7 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
   </div>
 
   <!-- ESPÍRITO DO NADAL -->
-  <div class="sec">
+  <div class="sec" id="sec-espirito">
     <div class="sec-title">✨ Espíritu de la Navidad · respuestas y pistas por voz</div>
     <div class="rx-grid">
       <div class="rx-card"><div class="rx-lbl">Prueba en la que ayuda</div><div class="rx-val" id="es-fase">—</div></div>
@@ -448,7 +448,7 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
 import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, onSnapshot, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { PANTALLAS, INTRO, AL_RESOLVER, BIBLIOTECA, VIDEO_FINAL, pantallaDe, cronoTranscurridoMs, cronoParar, cronoSeguir } from "./multimedia.js";
+import { PANTALLAS, INTRO, AL_RESOLVER, BIBLIOTECA, VIDEO_FINAL, ESPIRITU_ACTIVO, pantallaDe, cronoTranscurridoMs, cronoParar, cronoSeguir } from "./multimedia.js";
 
 // ══════════════════════════════════════════════
 // PRUEBAS — edita las respuestas aquí O en el
@@ -459,7 +459,7 @@ const PRUEBAS=[
   {id:2,titulo:"Los farolillos del barco",emoji:"🏮",tipo:"contar",respuesta:"7"},
   {id:3,titulo:"Los regalos robados",emoji:"🎁",tipo:"contar",respuesta:"5"},
   {id:4,titulo:"El mensaje del loro",emoji:"🦜",tipo:"acertijo",respuesta:"NORTE"},
-  {id:5,titulo:"El reloj del capitán",emoji:"🕰️",tipo:"reloxo",respuesta:"2612"},
+  {id:5,titulo:"El reloj del capitán",emoji:"🕰️",tipo:"acertijo",respuesta:"2612"},  // reloj físico en la sala 2
   {id:6,titulo:"El mapa del tesoro",emoji:"🗺️",tipo:"acertijo",respuesta:"ESTRELLA"},
   {id:7,titulo:"La puerta de las runas",emoji:"ᚱ",tipo:"acertijo",respuesta:"AURORA"},
   {id:8,titulo:"El baúl de los piratas",emoji:"🧰",tipo:"acertijo",respuesta:"3185"},
@@ -945,6 +945,9 @@ function setConn(st){
 
 // ── Arranque ──
 document.getElementById('hora-ini').textContent=hora();
+// el reloj 3D y el espíritu solo se ven si se usan
+if(!PRUEBAS.some(p=>p.tipo==='reloxo')) document.getElementById('sec-reloxo').style.display='none';
+if(!ESPIRITU_ACTIVO) document.getElementById('sec-espirito').style.display='none';
 document.getElementById('video-url').value=VIDEO_URL_DEFECTO;
 document.getElementById('rx-codigo').textContent=(PRUEBAS.find(p=>p.tipo==='reloxo')||{}).respuesta||'';
 renderEditCards();
