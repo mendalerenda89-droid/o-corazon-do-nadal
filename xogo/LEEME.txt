@@ -83,3 +83,16 @@ Para poner tus vídeos:
   2. En multimedia.js pon el nombre del archivo en la prueba que toque (AL_RESOLVER) y su sala.
   3. Las pruebas físicas que quieras que disparen un vídeo tienen que estar en la lista PRUEBAS
      de jugador.html y maestro.html (aunque se marquen a mano desde el maestro).
+
+CAMBIOS (5 dic 2026, tarde)
+===========================
+  - TABLET fija en la SALA 1, solo para escribir las soluciones (tocar una prueba y escribir).
+    Ya no se le habla al Espíritu (ESPIRITU_ACTIVO=false en multimedia.js; true lo vuelve a poner).
+  - El reloj del capitán ya no está en la tablet: es un reloj físico en la sala 2 (prueba 5, código de 4 cifras).
+  - SALA 2: una tele hace de ESCOTILLA. Abrir en su navegador (o Fire TV / Silk):
+       https://mendalerenda89-droid.github.io/o-corazon-do-nadal/xogo/pantalla.html?p=escotilla
+    Se ve un ojo de buey de latón con el mar de noche moviéndose; dentro salen los vídeos y la voz del capitán.
+    Si ponéis un marco físico de escotilla en la ventana, usad  ...pantalla.html?p=escotilla&marco=no
+    (pantalla completa, sin el marco dibujado).
+  - VÍDEO FINAL nuevo (video_final.mp4): el trineo vuelve a volar sobre el pueblo y Papá Noel dice que
+    volváis al pueblo, donde el trineo os dará la llave de la libertad. Sale en la pantalla de la sala 3.

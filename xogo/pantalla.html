@@ -28,10 +28,33 @@ h1{font-family:'Cinzel Decorative',serif;color:#E2B663;font-size:clamp(30px,6vw,
 .b:focus,.b:hover{outline:none;background:#E2B663;color:#07122A}
 .nota{max-width:620px;font-size:14px;color:#8aa0bf;line-height:1.5}
 .lista{display:flex;flex-direction:column;gap:14px}
+/* escotilla de la sala 2: mar de noche mientras no suena nada */
+#reposo{display:none}
+body.escotilla #reposo{display:flex;z-index:10}
+.mar{position:absolute;inset:-6%;background:linear-gradient(#020816 0%,#08203f 52%,#0b2a4c 60%,#061a31 100%);animation:balanceo 7s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes balanceo{0%,100%{transform:rotate(-2.2deg) translateY(0)}50%{transform:rotate(2.2deg) translateY(-1.5%)}}
+.luna{position:absolute;left:66%;top:14%;width:13%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe8,#f3e2a6 60%,#d9c27a);box-shadow:0 0 60px 18px rgba(255,240,190,.35)}
+.reflejo{position:absolute;left:69.5%;top:57%;width:6%;height:32%;border-radius:50%;background:radial-gradient(ellipse at 50% 0%,rgba(255,240,190,.5),transparent 70%);filter:blur(10px);animation:brillo 3s ease-in-out infinite}
+/* cuando solo suena audio (el capitán), se sigue viendo el mar detrás */
+body.escotilla .mm-ov.escotilla.audio:not(#reposo){background:transparent}
+body.escotilla .mm-ov.escotilla.audio:not(#reposo) .mm-marco{background:none;box-shadow:none}
+body.escotilla .mm-ov.escotilla.audio:not(#reposo) .mm-vidrio{background:rgba(2,8,20,.45);box-shadow:none}
+body.escotilla .mm-ov.escotilla.audio:not(#reposo) .mm-remache{display:none}
+body.sin-marco.escotilla .mm-ov.audio:not(#reposo){background:rgba(2,8,20,.45)}
+@keyframes brillo{50%{opacity:.5}}
+.estrella{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:titila 3s ease-in-out infinite}
+@keyframes titila{50%{opacity:.2}}
+.ola{position:absolute;left:0;width:200%;height:42%;animation:olaMov linear infinite}
+.ola svg{width:100%;height:100%;display:block}
+@keyframes olaMov{to{transform:translateX(-50%)}}
+.copo{position:absolute;top:-4%;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:cae linear infinite}
+@keyframes cae{to{transform:translate(30px,115vh)}}
+body.sin-marco #reposo .mm-marco,body.sin-marco #reposo .mm-vidrio{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;background:none}
 </style>
 </head>
 <body class="preparar">
 <div id="fondo"></div>
+<div class="mm-ov escotilla show" id="reposo"><div class="mm-marco" id="reposo-marco"><div class="mm-vidrio"><div class="mar" id="mar"><div class="luna"></div><div class="reflejo"></div></div></div></div></div>
 
 <div class="capa" id="prep">
   <div class="k" id="p-sala">Escape room de Navidad</div>
@@ -52,10 +75,11 @@ h1{font-family:'Cinzel Decorative',serif;color:#E2B663;font-size:clamp(30px,6vw,
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, crearSync, crearReproductor, cronoSeguir } from "./multimedia.js";
+import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, ESCOTILLA_REDONDA, crearSync, crearReproductor, cronoSeguir } from "./multimedia.js";
 
 const SESION = "navidad_lugo"; // ← igual que en jugador.html y maestro.html
-const me = new URLSearchParams(location.search).get("p");
+const QS = new URLSearchParams(location.search), me = QS.get("p");
+const conMarco = QS.get("marco") !== "no";
 
 if (!me || !PANTALLAS[me] || me === "tablet") {
   document.body.className = "menu";
@@ -69,6 +93,34 @@ if (!me || !PANTALLAS[me] || me === "tablet") {
   arrancar();
 }
 
+// Mar de noche dentro de la escotilla (mientras no suena nada)
+function prepararMar() {
+  const mar = document.getElementById("mar"), marco = document.getElementById("reposo-marco");
+  if (!ESCOTILLA_REDONDA) document.getElementById("reposo").classList.add("rect");
+  if (conMarco) for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2, r = document.createElement("span"); r.className = "mm-remache";
+    r.style.left = (50 + 47.8 * Math.cos(a)) + "%"; r.style.top = (50 + 47.8 * Math.sin(a)) + "%"; marco.appendChild(r);
+  }
+  for (let i = 0; i < 70; i++) {
+    const e = document.createElement("i"); e.className = "estrella";
+    e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 48}%;animation-delay:${-Math.random() * 3}s;opacity:${.4 + Math.random() * .6}`;
+    mar.appendChild(e);
+  }
+  const olas = [["#0d3561", 58, 26], ["#0a2b52", 64, 18], ["#072242", 71, 12]];
+  olas.forEach(([c, top, seg], j) => {
+    const o = document.createElement("div"); o.className = "ola"; o.style.top = top + "%"; o.style.animationDuration = seg + "s";
+    const d = Array.from({ length: 9 }, (_, k) => `Q ${k * 200 + 50} ${j % 2 ? 10 : 30} ${k * 200 + 100} 20 T ${k * 200 + 200} 20`).join(" ");
+    o.innerHTML = `<svg viewBox="0 0 1800 100" preserveAspectRatio="none"><path d="M0 20 ${d} V100 H0 Z" fill="${c}" opacity=".95"/></svg>`;
+    mar.appendChild(o);
+  });
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement("i"); c.className = "copo";
+    const z = 2 + Math.random() * 4;
+    c.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 18}s`;
+    mar.appendChild(c);
+  }
+}
+
 function arrancar() {
   const P = PANTALLAS[me];
   document.title = `${P.nombre} · O Corazón do Nadal`;
@@ -76,6 +128,7 @@ function arrancar() {
   document.getElementById("p-sala").textContent = P.sala;
   if (FONDO_ESPERA[me]) document.getElementById("fondo").style.backgroundImage = `url("${FONDO_ESPERA[me]}")`;
 
+  if (me === "escotilla") prepararMar();
   const est = document.getElementById("estado"), estT = document.getElementById("estado-t");
   let conectado = false, ocultar = null;
   function pintar() {
@@ -100,7 +153,7 @@ function arrancar() {
   let ultimoEnvio = 0;
   const latido = extra => { ultimoEnvio = Date.now(); guardar({ pantallas: { [me]: { visto: Date.now(), ...rep.estado, ...(extra || {}) } } }); };
   const rep = crearReproductor({
-    me, estilo: "pantalla", guardar,
+    me, estilo: me === "escotilla" && conMarco ? "escotilla" : "pantalla", guardar,
     onCambio: i => {
       pintar(); latido(i.ultimo ? { ultimo: i.ultimo } : null);
       // al acabar la intro, el reloj del juego echa a andar
@@ -123,9 +176,10 @@ function arrancar() {
   let wake = null;
   const pedirWake = async () => { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {} };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pedirWake(); });
+  const claseBase = me === "escotilla" ? "escotilla" + (conMarco ? "" : " sin-marco") : "";
   document.getElementById("activar").addEventListener("click", async () => {
     rep.desbloquear();
-    document.body.className = "";
+    document.body.className = claseBase;
     try { await document.documentElement.requestFullscreen(); } catch (e) {}
     pedirWake(); pintar();
   });
@@ -136,7 +190,7 @@ function arrancar() {
   // Si ya hay permiso de autoplay (Chrome con el acceso directo del portátil), se activa sola
   try {
     const ctx = new AudioContext();
-    if (ctx.state === "running") { rep.desbloquear(); document.body.className = ""; pedirWake(); }
+    if (ctx.state === "running") { rep.desbloquear(); document.body.className = claseBase; pedirWake(); }
     ctx.close();
   } catch (e) {}
   pintar();

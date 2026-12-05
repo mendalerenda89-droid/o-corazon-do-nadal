@@ -3,7 +3,9 @@
 // Qué vídeo o audio sale, en qué pantalla y cuándo.
 //
 //   Sala 1 · El Poblado  → PROYECTOR  (portátil por HDMI)      pantalla.html?p=proyector
-//   Sala 2 · El Galeón   → TABLET     (escotilla, jugador.html)
+//                          + TABLET fija para escribir las soluciones (jugador.html)
+//   Sala 2 · El Galeón   → ESCOTILLA  (tele de la sala 2)       pantalla.html?p=escotilla
+//                          (con marco físico en la ventana:      pantalla.html?p=escotilla&marco=no)
 //   Sala 3 · La Gruta    → PANTALLA   (Fire TV / navegador)    pantalla.html?p=pantalla
 //
 // Los archivos van en la carpeta  media/  (junto a este archivo).
@@ -11,15 +13,19 @@
 // Si una prueba no tiene que reproducir nada, pon  archivo:""
 // ══════════════════════════════════════════════════════════════
 
-// Pantallas (no cambies las claves: proyector, tablet, pantalla)
+// Pantallas (no cambies las claves)
 export const PANTALLAS = {
-  proyector: { nombre: "Proyector",         sala: "Sala 1 · El Poblado", icono: "📽️" },
-  tablet:    { nombre: "Tablet · escotilla", sala: "Sala 2 · El Galeón",  icono: "🪟" },
-  pantalla:  { nombre: "Pantalla · Fire TV", sala: "Sala 3 · La Gruta",   icono: "📺" },
+  proyector: { nombre: "Proyector",          sala: "Sala 1 · El Poblado", icono: "📽️" },
+  tablet:    { nombre: "Tablet · soluciones", sala: "Sala 1 · El Poblado", icono: "📱" },
+  escotilla: { nombre: "Escotilla (tele)",   sala: "Sala 2 · El Galeón",  icono: "🪟" },
+  pantalla:  { nombre: "Pantalla · Fire TV",  sala: "Sala 3 · La Gruta",   icono: "📺" },
 };
 
 // Cada sala usa su pantalla
-export const SALA_PANTALLA = { 1: "proyector", 2: "tablet", 3: "pantalla" };
+export const SALA_PANTALLA = { 1: "proyector", 2: "escotilla", 3: "pantalla" };
+
+// Espíritu de la Navidad en la tablet: false = no se le habla; la tablet solo sirve para escribir soluciones
+export const ESPIRITU_ACTIVO = false;
 
 // Vídeo de introducción: suena solo al pulsar «Iniciar partida» en el panel maestro
 export const INTRO = {
@@ -52,16 +58,16 @@ export const VIDEO_FINAL = { pantalla: "pantalla" };
 
 // Botones para lanzar a mano desde el panel maestro (mensajes del capitán, sustos, ambiente…)
 export const BIBLIOTECA = [
-  { titulo: "Capitán: «¡Intrusos en mi barco!»", archivo: "media/capitan_intrusos.mp3", pantalla: "tablet" },
-  { titulo: "Capitán: «Os queda poco tiempo…»",  archivo: "media/capitan_tiempo.mp3",   pantalla: "tablet" },
+  { titulo: "Capitán: «¡Intrusos en mi barco!»", archivo: "media/capitan_intrusos.mp3", pantalla: "escotilla" },
+  { titulo: "Capitán: «Os queda poco tiempo…»",  archivo: "media/capitan_tiempo.mp3",   pantalla: "escotilla" },
   { titulo: "Campanas del puerto",                archivo: "media/campanas.mp3",          pantalla: "proyector" },
   { titulo: "Tormenta en la gruta",               archivo: "media/tormenta.mp4",          pantalla: "pantalla" },
 ];
 
 // Imagen de fondo mientras no suena nada ("" = negro)
-export const FONDO_ESPERA = { proyector: "", pantalla: "" };
+export const FONDO_ESPERA = { proyector: "", pantalla: "", escotilla: "" };
 
-// La escotilla de la tablet, redonda (true) o rectangular (false)
+// La escotilla de la sala 2, redonda (true) o rectangular (false)
 export const ESCOTILLA_REDONDA = true;
 
 // ══════════════════════════════════════════════════════════════
