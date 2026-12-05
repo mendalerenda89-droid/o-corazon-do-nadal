@@ -1212,7 +1212,7 @@ const mmRep = crearReproductor({
   onCambio: i=>{ mmLatido(i.ultimo?{ultimo:i.ultimo}:null);
     if(i.ultimo&&i.ultimo.clave==='intro'&&ESTADOS_FIN.includes(i.ultimo.estado)){ const u=cronoSeguir(espDoc,'intro'); if(u) guardar(u); } },
 });
-setInterval(()=>{ if(db&&Date.now()-mmUltimoEnvio>25000) mmLatido(); },5000);
+setInterval(()=>{ if(db&&Date.now()-mmUltimoEnvio>55000) mmLatido(); },5000);
 // el primer toque en la tablet (por ejemplo «Despertar al espíritu») deja sonar los vídeos solos
 document.addEventListener('pointerdown',()=>{ if(!mmRep.estado.sonido) mmRep.desbloquear(); },{capture:true});
 

@@ -348,6 +348,18 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
     <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;">Cada pantalla tiene que tener abierta su página y el sonido activado (un toque al montar la sala). Si una prueba se abre con el enchufe, pulsa «✓ Marcar» en la tabla de pruebas y la historia sigue igual.</div>
   </div>
 
+  <!-- ENCHUFES TAPO -->
+  <div class="sec">
+    <div class="sec-title">🔌 Enchufes Tapo · mesillas, baúl y estrella</div>
+    <div id="en-aviso" style="font-size:12px;color:var(--amber);margin-bottom:10px"></div>
+    <div class="mm-grid" id="en-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-preset" onclick="enOrden('todos','inicio')">↺ Todos a su estado de inicio</button>
+      <button class="btn-preset" onclick="enOrden('todos','leer')">⟳ Comprobar estado real</button>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;">Los manda el programa puente del portátil (portatil/arrancar_puente.bat). Con «Iniciar partida» y «Reset» vuelven solos a su estado de inicio, y la estrella se enciende sola al empezar el vídeo final. Si el puente no responde, usa la app Tapo del móvil.</div>
+  </div>
+
   <!-- ESPÍRITO DO NADAL -->
   <div class="sec" id="sec-espirito">
     <div class="sec-title">✨ Espíritu de la Navidad · respuestas y pistas por voz</div>
@@ -527,6 +539,7 @@ function escuchar(){
     renderReloxo(d);
     renderVideo(d);
     renderPantallas(d);
+    renderEnchufes(d);
     renderEspirito(d);
     renderMaestro(d);
     actualizarControles();
@@ -815,7 +828,7 @@ function renderPantallas(d){
   // por seguridad: si nadie avisa del final de la intro, el reloj arranca solo
   if(cpI&&!mmArrancando&&ahora-mmDoc.crono_parado.intro>(INTRO.max_seg||90)*1000){ arrancarReloj(true); }
   document.getElementById('mm-grid').innerHTML=Object.entries(PANTALLAS).map(([k,c])=>{
-    const e=P[k]||{}, vivo=e.visto&&ahora-e.visto<70000;
+    const e=P[k]||{}, vivo=e.visto&&ahora-e.visto<150000;
     const cls=!vivo?'off':e.sonido?'ok':'warn';
     const txt=!vivo?'🔴 Sin señal (¿página abierta?)':e.sonido?'🟢 Lista':'⚠ Falta tocar «Activar»';
     const rep=e.reproduciendo?`▶ ${mmEsc(e.reproduciendo)}${e.cola?` · ${e.cola} en cola`:''}`:'— En silencio';
@@ -886,6 +899,39 @@ window.marcarResuelta=async function(id){
   document.getElementById('mm-tabla').innerHTML=filas.join('');
   if(VIDEO_FINAL.pantalla!=='tablet') document.getElementById('video-nota').textContent=`Al superar todas las pruebas, este vídeo sale en ${fp.icono} ${fp.nombre} (${fp.sala}). La tablet muestra «Mirad la pantalla» y, cuando el vídeo termina, la frase final. Si el vídeo no carga, la frase sale directamente.`;
 })();
+
+// ── Enchufes Tapo (programa puente del portátil) ──
+let enDoc={}, enUltimos={};
+function renderEnchufes(d){
+  enDoc=d||{};
+  const E=enDoc.enchufes||{}, vivo=enDoc.enchufes_visto&&Date.now()-enDoc.enchufes_visto<90000;
+  const av=document.getElementById('en-aviso');
+  av.textContent=!Object.keys(E).length?'Todavía no hay enchufes: arranca el puente en el portátil (portatil/arrancar_puente.bat).':(!vivo?'⚠ El puente del portátil no responde: ¿está abierta su ventana? Mientras tanto, usa la app Tapo.':'');
+  document.getElementById('en-grid').innerHTML=Object.entries(E).map(([k,e])=>{
+    const on=e.estado==='on', cls=!vivo||!e.ok?'off':'ok';
+    const est=!e.ok?`⚠ No responde`:(e.estado==='?'?'—':on?'⏻ Encendido':'⭘ Apagado');
+    const rol=e.abrir==='off'?'Se abre al apagar':'Actúa al encender';
+    return `<div class="mm-card ${cls}"><div class="mm-s">${mmEsc(rol)}</div><div class="mm-n">🔌 ${mmEsc(e.nombre||k)}</div>
+      <div class="mm-e">${est}</div><div class="mm-r">${e.error?mmEsc(e.error):''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-preset" onclick="enOrden('${k}','on')">⏻ Encender</button><button class="btn-preset" onclick="enOrden('${k}','off')">⭘ Apagar</button></div></div>`;
+  }).join('');
+  for(const [k,e] of Object.entries(E)){
+    const sig=e.ts+'|'+e.estado+'|'+e.ok;
+    if(enUltimos[k]!==undefined&&enUltimos[k]!==sig){
+      if(!e.ok) addLog('fail',`🔌 <strong>${mmEsc(e.nombre)}</strong> no responde.`);
+      else addLog('info',`🔌 <strong>${mmEsc(e.nombre)}</strong>: ${e.estado==='on'?'encendido':'apagado'}.`);
+    }
+    enUltimos[k]=sig;
+  }
+}
+setInterval(()=>renderEnchufes(enDoc),5000);
+renderEnchufes({});
+window.enOrden=async function(id,estado){
+  if(!db){alert('Firebase no conectado.');return;}
+  await guardar({enchufe_cmd:{id,estado,ts:Date.now()}});
+  const n=id==='todos'?'todos los enchufes':((enDoc.enchufes||{})[id]||{}).nombre||id;
+  addLog('info',`🔌 Orden: ${estado==='on'?'encender':estado==='off'?'apagar':estado==='inicio'?'estado de inicio':'comprobar'} · ${mmEsc(n)}`);
+};
 
 // ── Espírito do Nadal ──
 let esUltimoTs=0, esMudo=false;

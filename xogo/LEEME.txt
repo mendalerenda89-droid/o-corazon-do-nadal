@@ -96,3 +96,25 @@ CAMBIOS (5 dic 2026, tarde)
     (pantalla completa, sin el marco dibujado).
   - VÍDEO FINAL nuevo (video_final.mp4): el trineo vuelve a volar sobre el pueblo y Papá Noel dice que
     volváis al pueblo, donde el trineo os dará la llave de la libertad. Sale en la pantalla de la sala 3.
+
+ENCHUFES TAPO DESDE EL PANEL MAESTRO (5 dic 2026)
+=================================================
+4 enchufes Tapo: Mesilla 1, Mesilla 2, Baúl del tesoro (se abren al APAGAR) y Estrella luminosa (se enciende).
+Los otros 3 mandos a distancia de los cofres siguen siendo manuales.
+
+Montaje en el portátil (una sola vez):
+  1. Instala Python 3 desde python.org (marca «Add Python to PATH»).
+  2. Doble clic en portatil/instalar_puente.bat
+  3. Abre portatil/enchufes.json con el Bloc de notas y pon tu correo y contraseña de Tapo.
+     (Ese archivo se queda solo en el portátil: NO lo subas a GitHub; el repo es público.)
+  4. Doble clic en portatil/buscar_enchufes.bat → copia la IP de cada enchufe en enchufes.json.
+     (El portátil tiene que estar en el mismo wifi que los enchufes.)
+Cada día: doble clic en portatil/arrancar_puente.bat y deja esa ventana abierta.
+
+En enchufes.json, por enchufe:
+  "inicio": "on"/"off"     → cómo queda al Iniciar partida y al Reset
+  "abrir":  "on"/"off"     → qué hace el botón de abrir y las acciones automáticas
+  "al_resolver": [5, 8]    → se abre solo al resolver esas pruebas (ids de jugador.html)
+  "al_video_final": true   → se abre/enciende solo al empezar el vídeo final (la estrella)
+En el panel maestro, sección «Enchufes Tapo»: estado de cada uno y botones Encender / Apagar.
+Si el puente no responde (wifi, portátil), usad la app Tapo del móvil.

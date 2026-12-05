@@ -1,0 +1,37 @@
+{
+  "cuenta_tapo": {
+    "email": "TU-CORREO-DE-TAPO@ejemplo.com",
+    "password": "TU-CONTRASEÑA-DE-TAPO"
+  },
+  "enchufes": {
+    "mesilla1": {
+      "nombre": "Mesilla 1 · sala 1",
+      "ip": "192.168.1.101",
+      "inicio": "on",
+      "abrir": "off",
+      "al_resolver": []
+    },
+    "mesilla2": {
+      "nombre": "Mesilla 2 · sala 2",
+      "ip": "192.168.1.102",
+      "inicio": "on",
+      "abrir": "off",
+      "al_resolver": []
+    },
+    "baul": {
+      "nombre": "Baúl del tesoro · sala 3",
+      "ip": "192.168.1.103",
+      "inicio": "on",
+      "abrir": "off",
+      "al_resolver": []
+    },
+    "estrella": {
+      "nombre": "Estrella luminosa · sala 3",
+      "ip": "192.168.1.104",
+      "inicio": "off",
+      "abrir": "on",
+      "al_video_final": true
+    }
+  },
+  "segundos_entre_lecturas": 1.5
+}
