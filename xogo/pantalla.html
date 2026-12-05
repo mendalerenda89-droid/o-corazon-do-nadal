@@ -162,7 +162,7 @@ function arrancar() {
       }
     },
   });
-  setInterval(() => { if (Date.now() - ultimoEnvio > 25000) latido(); }, 5000);
+  setInterval(() => { if (Date.now() - ultimoEnvio > 55000) latido(); }, 5000);
 
   const sync = crearSync(me);
   let ultimoDoc = {};
