@@ -327,6 +327,10 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
   <!-- PANTALLAS Y MULTIMEDIA -->
   <div class="sec">
     <div class="sec-title">📺 Pantallas y multimedia · proyector (sala 1), tablet (sala 2), pantalla (sala 3)</div>
+    <div id="mm-reloj" style="display:none;margin-bottom:12px;padding:10px 14px;border:1px solid var(--amber-lt);background:var(--amber-dim);border-radius:8px;align-items:center;gap:12px;flex-wrap:wrap">
+      <span style="color:var(--amber);font-weight:700">⏸ El reloj está parado mientras se ve la introducción</span>
+      <button class="btn-preset" onclick="arrancarReloj()">▶ Arrancar el reloj ya</button>
+    </div>
     <div class="mm-grid" id="mm-grid"></div>
     <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn-preset" onclick="mmIntro()">▶ Poner la introducción</button>
@@ -444,7 +448,7 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
 import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, onSnapshot, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { PANTALLAS, INTRO, AL_RESOLVER, BIBLIOTECA, VIDEO_FINAL, pantallaDe } from "./multimedia.js";
+import { PANTALLAS, INTRO, AL_RESOLVER, BIBLIOTECA, VIDEO_FINAL, pantallaDe, cronoTranscurridoMs, cronoParar, cronoSeguir } from "./multimedia.js";
 
 // ══════════════════════════════════════════════
 // PRUEBAS — edita las respuestas aquí O en el
@@ -534,7 +538,7 @@ function iniciarCronoM(){
   if(cronoInterval)clearInterval(cronoInterval);
   cronoInterval=setInterval(()=>{
     if(!juegoActivo||pausado||tiempoAgotado||!tiempoInicio||(ultimoEstado.resueltas||[]).length>=PRUEBAS.length)return;
-    const elapsed=Math.floor((Date.now()-tiempoInicio)/1000);
+    const elapsed=Math.floor(cronoTranscurridoMs({...mmDoc,inicio_ms:tiempoInicio})/1000); // no cuenta pausas ni la intro
     const left=Math.max(0,DURACION-elapsed);
     const m=Math.floor(left/60),s=left%60;
     const disp=document.getElementById('crono-m');
@@ -554,16 +558,17 @@ window.iniciarPartida=async function(){
   if(!db){alert('Firebase no conectado.');return;}
   const ts=Date.now();
   tiempoInicio=ts; juegoActivo=true; pausado=false; tiempoAgotado=false;
-  await guardar({total_pruebas:PRUEBAS.length,activo:true,pausado:false,tiempo_agotado:false,inicio_ms:ts,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:ts},reloxo_cmd:'reset',reloxo_cmd_ts:ts,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto'});
+  const pararIntro=!!(INTRO.al_iniciar&&INTRO.parar_reloj&&INTRO.archivo);
+  await guardar({total_pruebas:PRUEBAS.length,partida_id:ts,crono_parado:{pausa:0,intro:pararIntro?ts:0},pausa_acum_ms:0,activo:true,pausado:false,tiempo_agotado:false,inicio_ms:ts,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:ts},reloxo_cmd:'reset',reloxo_cmd_ts:ts,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto'});
   iniciarCronoM();
   actualizarControles();
-  addLog('info','<strong>Partida iniciada</strong> por el Game Master.');
+  addLog('info','<strong>Partida iniciada</strong> por el Game Master.'+(pararIntro?' El reloj arranca al terminar la intro.':''));
 };
 
 window.pausarReanudar=async function(){
   if(!juegoActivo)return;
   pausado=!pausado;
-  await guardar({pausado});
+  await guardar({pausado,...((pausado?cronoParar(mmDoc,'pausa'):cronoSeguir(mmDoc,'pausa'))||{})});
   actualizarControles();
   addLog('info',pausado?'Juego <strong>pausado</strong>.':'Juego <strong>reanudado</strong>.');
 };
@@ -586,7 +591,7 @@ window.resetearPartida=async function(){
   document.getElementById('crono-fill').className='crono-fill';
   actualizarControles();
   const tsR=Date.now();
-  await guardar({activo:false,pausado:false,tiempo_agotado:false,inicio_ms:null,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:tsR},reloxo_cmd:'reset',reloxo_cmd_ts:tsR,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto'});
+  await guardar({partida_id:null,crono_parado:{pausa:0,intro:0},pausa_acum_ms:0,activo:false,pausado:false,tiempo_agotado:false,inicio_ms:null,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:tsR},reloxo_cmd:'reset',reloxo_cmd_ts:tsR,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto'});
   addLog('info','<strong>Partida reiniciada</strong>.');
 };
 
@@ -800,11 +805,15 @@ window.ordenVideo=async function(cmd){
 };
 
 // ── Pantallas y multimedia ──
-let mmDoc={}, mmUltimos={};
+let mmDoc={}, mmUltimos={}, mmArrancando=false;
 const mmEsc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderPantallas(d){
   mmDoc=d||{};
   const P=mmDoc.pantallas||{}, ahora=Date.now();
+  const cpI=((mmDoc.crono_parado||{}).intro||0)>0&&!!mmDoc.activo;
+  document.getElementById('mm-reloj').style.display=cpI?'flex':'none';
+  // por seguridad: si nadie avisa del final de la intro, el reloj arranca solo
+  if(cpI&&!mmArrancando&&ahora-mmDoc.crono_parado.intro>(INTRO.max_seg||90)*1000){ arrancarReloj(true); }
   document.getElementById('mm-grid').innerHTML=Object.entries(PANTALLAS).map(([k,c])=>{
     const e=P[k]||{}, vivo=e.visto&&ahora-e.visto<70000;
     const cls=!vivo?'off':e.sonido?'ok':'warn';
@@ -825,7 +834,12 @@ function renderPantallas(d){
     else if(u.estado==='esperando_toque') addLog('fail',`${n}: el navegador bloqueó el sonido de <strong>${mmEsc(u.titulo)}</strong>. Toca la pantalla una vez.`);
   }
 }
-setInterval(()=>renderPantallas(mmDoc),5000);
+setInterval(()=>renderPantallas(mmDoc),3000);
+window.arrancarReloj=async function(auto){
+  const u=cronoSeguir(mmDoc,'intro'); if(!u) return;
+  mmArrancando=true; try{ await guardar(u); }finally{ setTimeout(()=>mmArrancando=false,4000); }
+  addLog('info',auto?'⏱ La intro no avisó a tiempo: <strong>el reloj arranca solo</strong>.':'⏱ <strong>Reloj arrancado</strong> a mano.');
+};
 async function mmOrden(pantalla,archivo,titulo,accion='play'){
   if(!db){alert('Firebase no conectado.');return;}
   await guardar({media_cmd:{pantalla,archivo:archivo||'',titulo:titulo||'',accion,ts:Date.now()}});
@@ -838,7 +852,10 @@ window.mmParar=async function(pantalla){
   await mmOrden(pantalla,'','', 'parar');
   addLog('info',`⏹ Parar: ${pantalla==='todas'?'todas las pantallas':(PANTALLAS[pantalla]||{}).nombre}`);
 };
-window.mmIntro=()=>mmLanzar(pantallaDe(INTRO),INTRO.archivo,INTRO.titulo||'Introducción');
+window.mmIntro=async()=>{
+  if(juegoActivo&&INTRO.parar_reloj){ const u=cronoParar(mmDoc,'intro'); if(u) await guardar(u); }
+  mmLanzar(pantallaDe(INTRO),INTRO.archivo,INTRO.titulo||'Introducción');
+};
 window.mmLanzarLibre=function(){
   const a=document.getElementById('mm-archivo').value.trim(); if(!a) return;
   mmLanzar(document.getElementById('mm-destino').value,a,a);
