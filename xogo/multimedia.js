@@ -43,9 +43,9 @@ export const AL_RESOLVER = {
   1: { sala: 1, archivo: "media/sala1_prueba1.mp4", titulo: "Los copos de nieve" },
   2: { sala: 1, archivo: "media/sala1_prueba2.mp4", titulo: "Los farolillos del barco" },
   3: { sala: 1, archivo: "media/sala1_prueba3.mp4", titulo: "Los regalos robados" },
-  4: { sala: 2, archivo: "media/sala2_prueba4.mp3", titulo: "El capitán: ¡ese loro chivato!" },
-  5: { sala: 2, archivo: "media/sala2_prueba5.mp3", titulo: "El capitán: ¡mi reloj!" },
-  6: { sala: 2, archivo: "media/sala2_prueba6.mp3", titulo: "El capitán: ¡mi mapa!" },
+  4: { sala: 2, archivo: "media/sala2_prueba4.mp4", titulo: "El capitán: ¡ese loro chivato!" },
+  5: { sala: 2, archivo: "media/sala2_prueba5.mp4", titulo: "El capitán: ¡mi reloj!" },
+  6: { sala: 2, archivo: "media/sala2_prueba6.mp4", titulo: "El capitán: ¡mi mapa!" },
   7: { sala: 3, archivo: "media/sala3_prueba7.mp4", titulo: "La puerta de las runas" },
   8: { sala: 3, archivo: "media/sala3_prueba8.mp4", titulo: "El baúl de los piratas" },
   9: { sala: 3, archivo: "media/sala3_prueba9.mp4", titulo: "La brújula mágica" },   // después sale el vídeo final
@@ -58,8 +58,8 @@ export const VIDEO_FINAL = { pantalla: "pantalla" };
 
 // Botones para lanzar a mano desde el panel maestro (mensajes del capitán, sustos, ambiente…)
 export const BIBLIOTECA = [
-  { titulo: "Capitán: «¡Intrusos en mi barco!»", archivo: "media/capitan_intrusos.mp3", pantalla: "escotilla" },
-  { titulo: "Capitán: «Os queda poco tiempo…»",  archivo: "media/capitan_tiempo.mp3",   pantalla: "escotilla" },
+  { titulo: "Capitán: «¡Intrusos en mi barco!»", archivo: "media/capitan_intrusos.mp4", pantalla: "escotilla" },
+  { titulo: "Capitán: «Os queda poco tiempo…»",  archivo: "media/capitan_tiempo.mp4",   pantalla: "escotilla" },
   { titulo: "Campanas del puerto",                archivo: "media/campanas.mp3",          pantalla: "proyector" },
   { titulo: "Tormenta en la gruta",               archivo: "media/tormenta.mp4",          pantalla: "pantalla" },
 ];
