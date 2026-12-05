@@ -222,6 +222,19 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
 .badge.vid-ok{background:var(--green-dim);border:1px solid var(--green-lt);color:var(--green)}
 .badge.vid-rep{background:var(--amber-dim);border:1px solid var(--amber-lt);color:var(--amber)}
 .badge.vid-err{background:var(--red-dim);border:1px solid var(--red-lt);color:var(--red)}
+/* pantallas y multimedia */
+.mm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:800px){.mm-grid{grid-template-columns:1fr}}
+.mm-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.mm-card.ok{border-color:var(--green-lt)}.mm-card.warn{border-color:var(--amber-lt)}.mm-card.off{border-color:var(--red-lt)}
+.mm-n{font-family:'Cinzel',serif;font-size:14px;color:var(--text)}.mm-s{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase}
+.mm-e{font-size:13px;font-weight:700}.mm-card.ok .mm-e{color:var(--green)}.mm-card.warn .mm-e{color:var(--amber)}.mm-card.off .mm-e{color:var(--red)}
+.mm-r{font-size:12px;color:var(--text-dim);min-height:16px}
+.mm-sub{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin:14px 0 8px}
+.mm-tabla{width:100%;border-collapse:collapse;font-size:12px}.mm-tabla td{padding:6px 8px;border-top:1px solid var(--border);color:var(--text-dim)}
+.mm-tabla code{font-size:11px;color:var(--text-muted)}
+.btn-marcar{font-size:11px;background:var(--bg3);border:1px solid var(--green-lt);color:var(--green);padding:4px 9px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.btn-marcar:hover{background:var(--green-dim)}
 </style>
 </head>
 <body>
@@ -308,7 +321,27 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
       <button class="btn-preset" onclick="ordenVideo('saltar')">⏭ Saltar vídeo y dar pista</button>
       <button class="btn-preset" onclick="ordenVideo('repetir')">↺ Repetir vídeo</button>
     </div>
-    <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;">Al superar todas las pruebas, la tablet reproduce este vídeo a pantalla completa y después muestra la frase final. Si el vídeo no carga, muestra la frase directamente.</div>
+    <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;" id="video-nota">Al superar todas las pruebas, la tablet reproduce este vídeo a pantalla completa y después muestra la frase final. Si el vídeo no carga, muestra la frase directamente.</div>
+  </div>
+
+  <!-- PANTALLAS Y MULTIMEDIA -->
+  <div class="sec">
+    <div class="sec-title">📺 Pantallas y multimedia · proyector (sala 1), tablet (sala 2), pantalla (sala 3)</div>
+    <div class="mm-grid" id="mm-grid"></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-preset" onclick="mmIntro()">▶ Poner la introducción</button>
+      <button class="btn-preset" onclick="mmParar('todas')">⏹ Parar todas las pantallas</button>
+    </div>
+    <div class="mm-sub">Lanzar a mano</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" id="mm-biblio"></div>
+    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input class="msg-input" id="mm-archivo" type="text" placeholder="media/archivo.mp4 o .mp3" style="flex:1;min-width:200px">
+      <select class="msg-input" id="mm-destino" style="width:auto"></select>
+      <button class="btn-enviar" onclick="mmLanzarLibre()">▶ Lanzar</button>
+    </div>
+    <div class="mm-sub">Qué suena al resolver cada prueba (se cambia en multimedia.js)</div>
+    <table class="mm-tabla"><tbody id="mm-tabla"></tbody></table>
+    <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;">Cada pantalla tiene que tener abierta su página y el sonido activado (un toque al montar la sala). Si una prueba se abre con el enchufe, pulsa «✓ Marcar» en la tabla de pruebas y la historia sigue igual.</div>
   </div>
 
   <!-- ESPÍRITO DO NADAL -->
@@ -385,7 +418,7 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
         <thead><tr>
           <th>#</th><th></th><th>Prueba</th><th>Tipo</th>
           <th>Estado</th><th style="color:var(--accent)">Solución</th>
-          <th>Intentos</th>
+          <th>Intentos</th><th></th>
         </tr></thead>
         <tbody id="tabla-body"></tbody>
       </table>
@@ -411,6 +444,7 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
 import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, onSnapshot, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { PANTALLAS, INTRO, AL_RESOLVER, BIBLIOTECA, VIDEO_FINAL, pantallaDe } from "./multimedia.js";
 
 // ══════════════════════════════════════════════
 // PRUEBAS — edita las respuestas aquí O en el
@@ -488,6 +522,7 @@ function escuchar(){
     detectarCambios(d);
     renderReloxo(d);
     renderVideo(d);
+    renderPantallas(d);
     renderEspirito(d);
     renderMaestro(d);
     actualizarControles();
@@ -519,7 +554,7 @@ window.iniciarPartida=async function(){
   if(!db){alert('Firebase no conectado.');return;}
   const ts=Date.now();
   tiempoInicio=ts; juegoActivo=true; pausado=false; tiempoAgotado=false;
-  await guardar({activo:true,pausado:false,tiempo_agotado:false,inicio_ms:ts,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:ts},reloxo_cmd:'reset',reloxo_cmd_ts:ts,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto'});
+  await guardar({total_pruebas:PRUEBAS.length,activo:true,pausado:false,tiempo_agotado:false,inicio_ms:ts,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:ts},reloxo_cmd:'reset',reloxo_cmd_ts:ts,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto'});
   iniciarCronoM();
   actualizarControles();
   addLog('info','<strong>Partida iniciada</strong> por el Game Master.');
@@ -689,7 +724,8 @@ function renderMaestro(data){
       <td><span style="font-size:10px;color:var(--text-muted);font-style:italic">${p.tipo==='contar'?'🔍 Contar':p.tipo==='reloxo'?'🕰 Reloj 3D':'🧩 Acertijo'}</span></td>
       <td>${r?'<span class="badge ok">✓ SUPERADA</span>':ni>0?'<span class="badge pen">⟳ EN CURSO</span>':'<span class="badge lck">— PENDIENTE</span>'}</td>
       <td><span class="resp-badge">${p.respuesta||'—'}</span></td>
-      <td><div class="dot-bar">${dots||'<span style="font-size:10px;color:var(--text-muted)">—</span>'}${ni>0?`<span style="font-size:10px;color:var(--text-dim);margin-left:4px">${ni}</span>`:''}</div>${nfa>0?`<span style="font-size:10px;color:var(--red);font-style:italic">${nfa} fallo(s)</span>`:''}</td>`;
+      <td><div class="dot-bar">${dots||'<span style="font-size:10px;color:var(--text-muted)">—</span>'}${ni>0?`<span style="font-size:10px;color:var(--text-dim);margin-left:4px">${ni}</span>`:''}</div>${nfa>0?`<span style="font-size:10px;color:var(--red);font-style:italic">${nfa} fallo(s)</span>`:''}</td>
+      <td>${r?'':`<button class="btn-marcar" onclick="marcarResuelta(${p.id})" title="Para pruebas abiertas a mano o con el enchufe">✓ Marcar</button>`}</td>`;
     tbody.appendChild(tr);
   });
 
@@ -749,7 +785,7 @@ function renderVideo(d){
     if(est==='reproduciendo') addLog('info','🎬 <strong>Vídeo final</strong> en reproducción.');
     if(est==='terminado') addLog('ok','🎬 Vídeo terminado. <strong>Frase final mostrada.</strong>');
     if(est==='saltado') addLog('info','⏭ Vídeo saltado. Frase final mostrada.');
-    if(est==='error') addLog('fail','⚠ El vídeo no se pudo cargar en la tablet. Revisa el nombre del archivo.');
+    if(est==='error') addLog('fail','⚠ El vídeo final no se pudo cargar. Revisa el nombre del archivo.');
   }
   ultimoVideoEstado=est;
 }
@@ -762,6 +798,77 @@ window.ordenVideo=async function(cmd){
   await guardar({video_cmd:cmd,video_cmd_ts:Date.now()});
   addLog('info',cmd==='saltar'?'Orden enviada: <strong>saltar vídeo</strong>.':'Orden enviada: <strong>repetir vídeo</strong>.');
 };
+
+// ── Pantallas y multimedia ──
+let mmDoc={}, mmUltimos={};
+const mmEsc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderPantallas(d){
+  mmDoc=d||{};
+  const P=mmDoc.pantallas||{}, ahora=Date.now();
+  document.getElementById('mm-grid').innerHTML=Object.entries(PANTALLAS).map(([k,c])=>{
+    const e=P[k]||{}, vivo=e.visto&&ahora-e.visto<70000;
+    const cls=!vivo?'off':e.sonido?'ok':'warn';
+    const txt=!vivo?'🔴 Sin señal (¿página abierta?)':e.sonido?'🟢 Lista':'⚠ Falta tocar «Activar»';
+    const rep=e.reproduciendo?`▶ ${mmEsc(e.reproduciendo)}${e.cola?` · ${e.cola} en cola`:''}`:'— En silencio';
+    return `<div class="mm-card ${cls}"><div class="mm-s">${c.sala}</div><div class="mm-n">${c.icono} ${c.nombre}</div>
+      <div class="mm-e">${txt}</div><div class="mm-r">${rep}</div>
+      <div><button class="btn-preset" onclick="mmParar('${k}')">⏹ Parar</button></div></div>`;
+  }).join('');
+  // log de lo que va sonando
+  for(const [k,e] of Object.entries(P)){
+    const u=e&&e.ultimo; if(!u||!u.ts) continue;
+    if(mmUltimos[k]===undefined){ mmUltimos[k]=u.ts; continue; }
+    if(u.ts<=mmUltimos[k]) continue; mmUltimos[k]=u.ts;
+    const n=(PANTALLAS[k]||{}).icono+' '+((PANTALLAS[k]||{}).nombre||k);
+    if(u.estado==='reproduciendo') addLog('info',`${n}: ▶ <strong>${mmEsc(u.titulo)}</strong>`);
+    else if(u.estado==='error') addLog('fail',`${n}: ⚠ no se pudo cargar <strong>${mmEsc(u.archivo)}</strong>. Revisa el nombre del archivo en media/.`);
+    else if(u.estado==='esperando_toque') addLog('fail',`${n}: el navegador bloqueó el sonido de <strong>${mmEsc(u.titulo)}</strong>. Toca la pantalla una vez.`);
+  }
+}
+setInterval(()=>renderPantallas(mmDoc),5000);
+async function mmOrden(pantalla,archivo,titulo,accion='play'){
+  if(!db){alert('Firebase no conectado.');return;}
+  await guardar({media_cmd:{pantalla,archivo:archivo||'',titulo:titulo||'',accion,ts:Date.now()}});
+}
+window.mmLanzar=async function(pantalla,archivo,titulo){
+  await mmOrden(pantalla,archivo,titulo);
+  addLog('info',`📺 Lanzado en ${(PANTALLAS[pantalla]||{}).nombre||pantalla}: <em>${mmEsc(titulo||archivo)}</em>`);
+};
+window.mmParar=async function(pantalla){
+  await mmOrden(pantalla,'','', 'parar');
+  addLog('info',`⏹ Parar: ${pantalla==='todas'?'todas las pantallas':(PANTALLAS[pantalla]||{}).nombre}`);
+};
+window.mmIntro=()=>mmLanzar(pantallaDe(INTRO),INTRO.archivo,INTRO.titulo||'Introducción');
+window.mmLanzarLibre=function(){
+  const a=document.getElementById('mm-archivo').value.trim(); if(!a) return;
+  mmLanzar(document.getElementById('mm-destino').value,a,a);
+};
+window.mmProbar=function(id){ const it=AL_RESOLVER[id]; if(it&&it.archivo) mmLanzar(pantallaDe(it),it.archivo,it.titulo); };
+window.marcarResuelta=async function(id){
+  const res=[...(ultimoEstado.resueltas||[])]; if(res.includes(id)) return;
+  const p=PRUEBAS.find(x=>x.id===id);
+  if(!confirm(`¿Marcar como resuelta «${p?p.titulo:id}»?`)) return;
+  res.push(id);
+  await guardar({resueltas:res,total_resueltas:res.length,total_pruebas:PRUEBAS.length});
+  addLog('ok',`✓ Marcada a mano: <strong>${p?.emoji||''} ${p?.titulo||id}</strong>.`);
+};
+(function(){
+  document.getElementById('mm-biblio').innerHTML=BIBLIOTECA.map((b,i)=>
+    `<button class="btn-preset" onclick="mmLanzar('${b.pantalla}',BIB[${i}].archivo,BIB[${i}].titulo)">${(PANTALLAS[b.pantalla]||{}).icono||'▶'} ${mmEsc(b.titulo)}</button>`).join('')||'<span style="font-size:11px;color:var(--text-muted)">(Añade botones en BIBLIOTECA, en multimedia.js)</span>';
+  window.BIB=BIBLIOTECA;
+  document.getElementById('mm-destino').innerHTML=Object.entries(PANTALLAS).map(([k,c])=>`<option value="${k}">${c.icono} ${c.nombre}</option>`).join('');
+  const filas=PRUEBAS.map(p=>{
+    const it=AL_RESOLVER[p.id], pn=it?PANTALLAS[pantallaDe(it)]:null;
+    return `<tr><td>${p.emoji} ${mmEsc(p.titulo)}</td><td>${pn?pn.icono+' '+pn.nombre:'—'}</td>
+      <td>${it&&it.archivo?`<code>${mmEsc(it.archivo)}</code>`:'<span style="color:var(--text-muted)">nada</span>'}</td>
+      <td>${it&&it.archivo?`<button class="btn-preset" onclick="mmProbar(${p.id})">▶ Probar</button>`:''}</td></tr>`;
+  });
+  const ip=PANTALLAS[pantallaDe(INTRO)]||{}, fp=PANTALLAS[VIDEO_FINAL.pantalla]||{};
+  filas.unshift(`<tr><td>🎬 Introducción ${INTRO.al_iniciar?'(al iniciar)':'(a mano)'}</td><td>${ip.icono||''} ${ip.nombre||''}</td><td><code>${mmEsc(INTRO.archivo)}</code></td><td><button class="btn-preset" onclick="mmIntro()">▶ Probar</button></td></tr>`);
+  filas.push(`<tr><td>🧭 Vídeo final (todas resueltas)</td><td>${fp.icono||''} ${fp.nombre||''}</td><td><code>vídeo final de arriba</code></td><td></td></tr>`);
+  document.getElementById('mm-tabla').innerHTML=filas.join('');
+  if(VIDEO_FINAL.pantalla!=='tablet') document.getElementById('video-nota').textContent=`Al superar todas las pruebas, este vídeo sale en ${fp.icono} ${fp.nombre} (${fp.sala}). La tablet muestra «Mirad la pantalla» y, cuando el vídeo termina, la frase final. Si el vídeo no carga, la frase sale directamente.`;
+})();
 
 // ── Espírito do Nadal ──
 let esUltimoTs=0, esMudo=false;

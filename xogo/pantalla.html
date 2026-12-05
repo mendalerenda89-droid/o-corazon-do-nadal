@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Corazón do Nadal · Pantalla</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;color:#eef4fb;font-family:'Manrope',sans-serif;overflow:hidden;cursor:none}
+body.menu,body.preparar{cursor:auto}
+#fondo{position:fixed;inset:0;background:#000 center/cover no-repeat}
+/* aviso para el game master (solo si algo no va bien) */
+#estado{position:fixed;left:14px;bottom:12px;z-index:500;display:flex;align-items:center;gap:8px;font-size:12px;color:#8aa0bf;opacity:.85}
+#estado i{width:9px;height:9px;border-radius:50%;background:#e8a33d}
+#estado.ok i{background:#3fcf7a}#estado.err i{background:#e5484d}
+#estado.ok.oculto{opacity:0;transition:opacity 1.5s}
+/* preparación */
+.capa{position:fixed;inset:0;z-index:600;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(127,208,255,.16),transparent 60%),#07122A}
+body.preparar #prep,body.menu #menu{display:flex}
+.k{font-size:12px;letter-spacing:4px;color:#E2B663;text-transform:uppercase}
+h1{font-family:'Cinzel Decorative',serif;color:#E2B663;font-size:clamp(30px,6vw,54px);line-height:1.1}
+.s{font-family:'Cinzel',serif;color:#a9bfd9;font-size:clamp(15px,2.4vw,22px)}
+.b{min-width:300px;padding:20px 34px;border-radius:14px;border:2px solid #E2B663;background:rgba(12,27,59,.9);color:#E2B663;
+  font:700 clamp(18px,2.6vw,26px) 'Cinzel',serif;cursor:pointer;text-decoration:none;display:inline-block}
+.b:focus,.b:hover{outline:none;background:#E2B663;color:#07122A}
+.nota{max-width:620px;font-size:14px;color:#8aa0bf;line-height:1.5}
+.lista{display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body class="preparar">
+<div id="fondo"></div>
+
+<div class="capa" id="prep">
+  <div class="k" id="p-sala">Escape room de Navidad</div>
+  <h1 id="p-nombre">Pantalla</h1>
+  <div class="s">O Corazón do Nadal · El misterio del Tesoro Helado</div>
+  <button class="b" id="activar" autofocus>▶ Activar pantalla</button>
+  <div class="nota">Pulsa una vez al montar la sala (con el ratón o el botón central del mando). A partir de ahí los vídeos y audios suenan solos durante todo el día.<br>Deja esta página abierta a pantalla completa.</div>
+</div>
+
+<div class="capa" id="menu">
+  <div class="k">Escape room de Navidad</div>
+  <h1>¿Qué pantalla es esta?</h1>
+  <div class="lista" id="menu-lista"></div>
+</div>
+
+<div id="estado"><i></i><span id="estado-t">Conectando…</span></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { PANTALLAS, FONDO_ESPERA, crearSync, crearReproductor } from "./multimedia.js";
+
+const SESION = "navidad_lugo"; // ← igual que en jugador.html y maestro.html
+const me = new URLSearchParams(location.search).get("p");
+
+if (!me || !PANTALLAS[me] || me === "tablet") {
+  document.body.className = "menu";
+  const l = document.getElementById("menu-lista");
+  Object.entries(PANTALLAS).filter(([k]) => k !== "tablet").forEach(([k, p]) => {
+    const a = document.createElement("a"); a.className = "b"; a.href = "?p=" + k;
+    a.textContent = `${p.icono} ${p.nombre} · ${p.sala}`; l.appendChild(a);
+  });
+  l.querySelector("a")?.focus();
+} else {
+  arrancar();
+}
+
+function arrancar() {
+  const P = PANTALLAS[me];
+  document.title = `${P.nombre} · O Corazón do Nadal`;
+  document.getElementById("p-nombre").textContent = `${P.icono} ${P.nombre}`;
+  document.getElementById("p-sala").textContent = P.sala;
+  if (FONDO_ESPERA[me]) document.getElementById("fondo").style.backgroundImage = `url("${FONDO_ESPERA[me]}")`;
+
+  const est = document.getElementById("estado"), estT = document.getElementById("estado-t");
+  let conectado = false, ocultar = null;
+  function pintar() {
+    const ok = conectado && rep.estado.sonido;
+    est.className = !conectado ? "err" : ok ? "ok" : "";
+    estT.textContent = !conectado ? "Sin conexión con Firebase" : ok ? `${P.nombre} lista` : "Falta activar el sonido";
+    clearTimeout(ocultar); if (ok) ocultar = setTimeout(() => est.classList.add("oculto"), 4000);
+  }
+
+  const app = initializeApp({
+    apiKey: "AIzaSyD6WPMALoBWUPPYAkbT0MXkeUtT6tVT7F0",
+    authDomain: "escaperoomprueba.firebaseapp.com",
+    projectId: "escaperoomprueba",
+    storageBucket: "escaperoomprueba.appspot.com",
+    messagingSenderId: "370330539854",
+    appId: "1:370330539854:web:0bb275c4e1a4b1fdb8301f",
+  });
+  const db = getFirestore(app);
+  const ref = doc(db, "juego", SESION);
+  const guardar = data => setDoc(ref, data, { merge: true }).catch(e => { conectado = false; pintar(); console.error(e); });
+
+  let ultimoEnvio = 0;
+  const latido = extra => { ultimoEnvio = Date.now(); guardar({ pantallas: { [me]: { visto: Date.now(), ...rep.estado, ...(extra || {}) } } }); };
+  const rep = crearReproductor({
+    me, estilo: "pantalla", guardar,
+    onCambio: i => { pintar(); latido(i.ultimo ? { ultimo: i.ultimo } : null); },
+  });
+  setInterval(() => { if (Date.now() - ultimoEnvio > 25000) latido(); }, 5000);
+
+  const sync = crearSync(me);
+  onSnapshot(ref, snap => {
+    conectado = true; pintar();
+    rep.ejecutar(sync(snap.exists() ? snap.data() : {}));
+  }, e => { conectado = false; pintar(); console.error(e); });
+
+  // Activar sonido (un toque) + pantalla completa + que no se apague
+  let wake = null;
+  const pedirWake = async () => { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {} };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pedirWake(); });
+  document.getElementById("activar").addEventListener("click", async () => {
+    rep.desbloquear();
+    document.body.className = "";
+    try { await document.documentElement.requestFullscreen(); } catch (e) {}
+    pedirWake(); pintar();
+  });
+  // F = pantalla completa · Esc sale (lo hace el navegador)
+  document.addEventListener("keydown", e => {
+    if (e.key === "f" || e.key === "F") document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+  // Si ya hay permiso de autoplay (Chrome con el acceso directo del portátil), se activa sola
+  try {
+    const ctx = new AudioContext();
+    if (ctx.state === "running") { rep.desbloquear(); document.body.className = ""; pedirWake(); }
+    ctx.close();
+  } catch (e) {}
+  pintar();
+}
+</script>
+</body>
+</html>
