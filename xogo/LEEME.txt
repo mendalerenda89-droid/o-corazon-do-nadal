@@ -6,6 +6,10 @@ Archivos (súbelos todos juntos a la misma carpeta):
   maestro.html  · panel del game master (tu móvil/portátil)
   jugador.html  · panel de los jugadores (tablet de la sala)
   reloxo.html   · el reloj 3D del capitán (lo abre jugador.html; funciona también suelto)
+  pantalla.html · pantallas de vídeo: proyector (sala 1) y pantalla/Fire TV (sala 3)
+  multimedia.js · QUÉ vídeo o audio sale, en QUÉ pantalla y CUÁNDO (edítalo aquí)
+  media/        · los vídeos y audios (los que hay ahora son de EJEMPLO)
+  portatil/     · accesos directos para el portátil (Windows)
   video_final.mp4 · (pon aquí tu vídeo final; si no está, se muestra la frase final directamente)
 
 Importante:
@@ -36,3 +40,41 @@ Espíritu de la Navidad (está dentro de jugador.html; también suelto en espiri
   - Tocando una tarjeta se sigue pudiendo escribir la respuesta (y abrir el reloj 3D).
   - Desde el maestro: ver lo que dicen, fijar la prueba de las pistas, silenciarlo o hacer que diga una frase.
   - Voz: ⚙ abajo a la derecha.
+
+PANTALLAS Y MULTIMEDIA (diciembre 2026)
+======================================
+Cada sala tiene su pantalla:
+  Sala 1 · El Poblado → PROYECTOR, en el portátil por HDMI
+       Doble clic en portatil/abrir_proyector.bat (Windows en modo «Extender», Win+P).
+       Abre Chrome a pantalla completa en el proyector y con sonido automático.
+       (A mano: abrir pantalla.html?p=proyector, arrastrar la ventana al proyector, F11 y pulsar «Activar pantalla».)
+  Sala 2 · El Galeón → TABLET (jugador.html). Los vídeos del capitán salen en una ESCOTILLA redonda.
+       El primer toque en la tablet («Despertar al espíritu») ya activa el sonido.
+  Sala 3 · La Gruta → PANTALLA con Fire TV Stick
+       Abrir el navegador Silk (o Fully Kiosk Browser) y entrar en:
+       https://mendalerenda89-droid.github.io/o-corazon-do-nadal/xogo/pantalla.html?p=pantalla
+       Pulsar «Activar pantalla» con el botón central del mando.
+       En el Fire TV: Ajustes > Pantalla y sonidos > Salvapantallas > Hora de inicio: Nunca.
+
+Qué pasa solo:
+  - «Iniciar partida» en el maestro → el proyector pone la INTRODUCCIÓN.
+  - Al resolver una prueba (por voz al espíritu, escrita, o con «✓ Marcar» en el maestro)
+    suena en la pantalla de su sala el vídeo o audio que diga multimedia.js.
+  - En la tablet, el capitán espera a que el espíritu termine de dar la enhorabuena.
+  - Al resolver todas, el VÍDEO FINAL sale en la pantalla de la sala 3; la tablet pone
+    «Mirad la pantalla» y, al acabar el vídeo, la frase final. (VIDEO_FINAL en multimedia.js.)
+  - Reset o nueva partida → todas las pantallas se paran.
+  - Si recargas una pantalla a mitad de partida, no repite lo que ya sonó.
+
+Desde el panel maestro (sección «Pantallas y multimedia»):
+  - Ver si cada pantalla está lista (🟢), le falta el toque de activar (⚠) o está apagada (🔴).
+  - Poner la introducción, parar una pantalla o todas, lanzar los vídeos de BIBLIOTECA
+    o cualquier archivo en cualquier pantalla, y probar el vídeo de cada prueba.
+  - «✓ Marcar» en la tabla de pruebas: para las pruebas que se abren a mano o cortando
+    el enchufe Tapo. El espíritu, el progreso y las pantallas siguen la historia igual.
+
+Para poner tus vídeos:
+  1. Copia los archivos en media/ (vídeo .mp4 H.264+AAC, audio .mp3).
+  2. En multimedia.js pon el nombre del archivo en la prueba que toque (AL_RESOLVER) y su sala.
+  3. Las pruebas físicas que quieras que disparen un vídeo tienen que estar en la lista PRUEBAS
+     de jugador.html y maestro.html (aunque se marquen a mano desde el maestro).

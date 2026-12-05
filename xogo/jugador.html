@@ -193,6 +193,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 /* PISTA FINAL */
 .pista-final{display:none;border:2px solid var(--love);padding:28px 24px;margin-top:8px;background:rgba(232,67,147,0.06);text-align:center;border-radius:12px;}
 .pista-final.show{display:block;animation:finalIn 1s ease;}
+.mirar-pantalla{display:none;border:2px solid var(--gold,#E2B663);padding:22px;margin-top:8px;text-align:center;border-radius:12px;background:rgba(226,182,99,.07);font-family:'Cinzel',serif;color:var(--gold,#E2B663);font-size:20px}
+.mirar-pantalla.show{display:block;animation:finalIn 1s ease;}
 @keyframes finalIn{from{opacity:0;transform:scale(0.94);filter:blur(4px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 .pf-emoji{font-size:52px;display:block;margin-bottom:12px;animation:float 3s ease-in-out infinite;}
 .pf-lbl{font-size:9px;letter-spacing:5px;color:var(--love);margin-bottom:10px;text-transform:uppercase;}
@@ -349,6 +351,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="pruebas-grid" id="pruebas-grid"></div>
 
     <!-- PISTA FINAL -->
+    <div class="mirar-pantalla" id="mirar-pantalla">📺 ¡Mirad la pantalla de la gruta!</div>
     <div class="pista-final" id="pista-final">
       <span class="pf-emoji">🧭</span>
       <div class="pf-lbl">✦ Revelación final ✦</div>
@@ -407,6 +410,7 @@ import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { crearEspirito, decidirPista, extraPista, entradaLog, FRASES, norm as normE, algunha, nomeado, ao_chou }
   from "./espirito-core.js";   // o Espírito do Nadal (pistas e frases: espirito-core.js)
+import { crearSync, crearReproductor, VIDEO_FINAL } from "./multimedia.js"; // vídeos y audios de la escotilla (sala 2)
 
 // ══════════════════════════════════════════════
 // PROBAS DE «O CORAZÓN DO NADAL» — edita aquí
@@ -594,6 +598,8 @@ function escuchar(){
     videoEstado=d.video_estado||'';
     procesarOrdes(d);
     prepararReloxo();
+    if((d.total_pruebas||0)!==PRUEBAS.length) guardar({total_pruebas:PRUEBAS.length});
+    mmRep.ejecutar(mmSync(d,PRUEBAS.length)); // vídeos/audios de la sala 2 en la escotilla
 
     // Mensaje del maestro
     const msgTxt=d.mensaje_maestro||'', msgTs=d.mensaje_ts||0;
@@ -725,10 +731,11 @@ function renderProgreso(){
 
 function renderFinal(){
   const pf=document.getElementById('pista-final');
-  if(!todasResueltas()){ pf.classList.remove('show'); document.getElementById('video-overlay').classList.remove('show'); return; }
+  if(!todasResueltas()){ pf.classList.remove('show'); document.getElementById('mirar-pantalla').classList.remove('show'); document.getElementById('video-overlay').classList.remove('show'); return; }
   // a pista final só aparece cando o vídeo rematou, se saltou ou non se puido cargar
   if(['terminado','saltado','error'].includes(videoEstado)){ if(!pf.classList.contains('show')){ pf.classList.add('show'); setTimeout(()=>pf.scrollIntoView({behavior:'smooth',block:'center'}),300); } }
-  else{ pf.classList.remove('show'); if(!document.getElementById('video-overlay').classList.contains('show')) abrirVideo(false); }
+  else{ pf.classList.remove('show'); if(FINAL_EN_TABLET){ if(!document.getElementById('video-overlay').classList.contains('show')) abrirVideo(false); } }
+  document.getElementById('mirar-pantalla').classList.toggle('show', !FINAL_EN_TABLET && !pf.classList.contains('show'));
 }
 
 // ── Selección de prueba ──
@@ -919,8 +926,8 @@ function procesarOrdes(d){
   }else{
     if((d.video_cmd_ts||0)>ultimoVideoCmdTs){
       ultimoVideoCmdTs=d.video_cmd_ts;
-      if(d.video_cmd==='saltar') rematarVideo('saltado');
-      if(d.video_cmd==='repetir'){ videoEstado=''; abrirVideo(true); }
+      if(FINAL_EN_TABLET&&d.video_cmd==='saltar') rematarVideo('saltado');
+      if(FINAL_EN_TABLET&&d.video_cmd==='repetir'){ videoEstado=''; abrirVideo(true); }
     }
     if((d.reloxo_cmd_ts||0)>ultimoReloxoCmdTs){
       ultimoReloxoCmdTs=d.reloxo_cmd_ts;
@@ -1171,6 +1178,28 @@ $e('esp-stage').addEventListener('click',()=>{
 });
 // para probar sen falar (consola): espirito("Espírito, a solución da proba do reloxo é 2612")
 window.espirito=t=>{ espAmosar(t,null); espResponder(t); };
+
+// ══════════════════════════════════════════════
+// ESCOTILLA DEL CAPITÁN (sala 2): vídeos y audios de multimedia.js
+// ══════════════════════════════════════════════
+const FINAL_EN_TABLET = VIDEO_FINAL.pantalla==='tablet';
+const mmSync = crearSync('tablet');
+let mmUltimoEnvio = 0;
+const mmLatido = extra => { mmUltimoEnvio=Date.now(); guardar({pantallas:{tablet:{visto:Date.now(),...mmRep.estado,...(extra||{})}}}); };
+const mmRep = crearReproductor({
+  me:'tablet', estilo:'escotilla', guardar,
+  // primero el espíritu termina de dar la enhorabuena, luego habla el capitán
+  antesDeSonar: async ()=>{
+    const t0=Date.now();
+    await new Promise(r=>setTimeout(r,700));
+    while(window.speechSynthesis&&speechSynthesis.speaking&&Date.now()-t0<12000) await new Promise(r=>setTimeout(r,250));
+    document.getElementById('modal').classList.remove('show');
+  },
+  onCambio: i=>mmLatido(i.ultimo?{ultimo:i.ultimo}:null),
+});
+setInterval(()=>{ if(db&&Date.now()-mmUltimoEnvio>25000) mmLatido(); },5000);
+// el primer toque en la tablet (por ejemplo «Despertar al espíritu») deja sonar los vídeos solos
+document.addEventListener('pointerdown',()=>{ if(!mmRep.estado.sonido) mmRep.desbloquear(); },{capture:true});
 
 // ── Arranque ──
 conectar({
