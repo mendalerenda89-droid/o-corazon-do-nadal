@@ -65,8 +65,11 @@ export const BIBLIOTECA = [
   { titulo: "Tormenta en la gruta",               archivo: "media/tormenta.mp4",          pantalla: "pantalla" },
 ];
 
-// Imagen de fondo mientras no suena nada ("" = negro)
-export const FONDO_ESPERA = { proyector: "", pantalla: "", escotilla: "" };
+// Imagen de fondo mientras no suena nada ("" = negro). Encima se anima nieve (poblado) o destellos y niebla (gruta).
+export const FONDO_ESPERA = { proyector: "media/fondo_poblado.jpg", pantalla: "media/fondo_gruta.jpg", escotilla: "" };
+
+// Temporizador arriba a la derecha en el proyector, la escotilla y la pantalla (para quitarlo en una: ...&reloj=no)
+export const RELOJ_EN_PANTALLAS = true;
 
 // La escotilla de la sala 2, redonda (true) o rectangular (false)
 export const ESCOTILLA_REDONDA = true;

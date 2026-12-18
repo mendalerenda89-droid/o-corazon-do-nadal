@@ -11,6 +11,13 @@
 html,body{height:100%;background:#000;color:#eef4fb;font-family:'Manrope',sans-serif;overflow:hidden;cursor:none}
 body.menu,body.preparar{cursor:auto}
 #fondo{position:fixed;inset:0;background:#000 center/cover no-repeat}
+body.con-fondo #fondo{animation:kenburns 40s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.06) translate(-1%,-1%)}}
+#animado{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.destello{position:absolute;width:6px;height:6px;border-radius:50%;background:#e9fdff;box-shadow:0 0 12px 4px rgba(170,240,255,.8);opacity:0;animation:destella 4s ease-in-out infinite}
+@keyframes destella{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+.niebla{position:absolute;bottom:-10%;width:70%;height:45%;border-radius:50%;background:radial-gradient(ellipse,rgba(215,245,255,.22),rgba(215,245,255,0) 70%);animation:niebla 26s ease-in-out infinite alternate}
+@keyframes niebla{from{transform:translateX(-15%)}to{transform:translateX(25%)}}
 /* aviso para el game master (solo si algo no va bien) */
 #estado{position:fixed;left:14px;bottom:12px;z-index:500;display:flex;align-items:center;gap:8px;font-size:12px;color:#8aa0bf;opacity:.85}
 #estado i{width:9px;height:9px;border-radius:50%;background:#e8a33d}
@@ -28,6 +35,16 @@ h1{font-family:'Cinzel Decorative',serif;color:#E2B663;font-size:clamp(30px,6vw,
 .b:focus,.b:hover{outline:none;background:#E2B663;color:#07122A}
 .nota{max-width:620px;font-size:14px;color:#8aa0bf;line-height:1.5}
 .lista{display:flex;flex-direction:column;gap:14px}
+/* temporizador arriba a la derecha (encima de todo, también de los vídeos) */
+#reloj{position:fixed;top:18px;right:22px;z-index:560;display:none;align-items:center;gap:10px;padding:8px 18px 8px 14px;border-radius:999px;
+  background:rgba(4,10,24,.62);border:1px solid rgba(226,182,99,.55);box-shadow:0 4px 18px rgba(0,0,0,.45);
+  font:700 clamp(22px,2.6vw,40px)/1 'Cinzel',serif;color:#F3D58A;letter-spacing:2px;font-variant-numeric:tabular-nums}
+#reloj.show{display:flex}
+#reloj svg{width:.8em;height:.8em;flex:none}
+#reloj.urgente{color:#FFB35C;border-color:rgba(255,179,92,.7)}
+#reloj.critico{color:#FF6B6B;border-color:rgba(255,107,107,.8);animation:relojLatido 1s ease-in-out infinite}
+#reloj.parado{opacity:.75}
+@keyframes relojLatido{50%{transform:scale(1.06)}}
 /* escotilla de la sala 2: mar de noche mientras no suena nada */
 #reposo{display:none}
 body.escotilla #reposo{display:flex;z-index:10}
@@ -54,6 +71,7 @@ body.sin-marco #reposo .mm-marco,body.sin-marco #reposo .mm-vidrio{width:100%;he
 </head>
 <body class="preparar">
 <div id="fondo"></div>
+<div id="animado"></div>
 <div class="mm-ov escotilla show" id="reposo"><div class="mm-marco" id="reposo-marco"><div class="mm-vidrio"><div class="mar" id="mar"><div class="luna"></div><div class="reflejo"></div></div></div></div></div>
 
 <div class="capa" id="prep">
@@ -70,12 +88,13 @@ body.sin-marco #reposo .mm-marco,body.sin-marco #reposo .mm-vidrio{width:100%;he
   <div class="lista" id="menu-lista"></div>
 </div>
 
+<div id="reloj" aria-label="Tiempo restante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="reloj-t">50:00</span></div>
 <div id="estado"><i></i><span id="estado-t">Conectando…</span></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, ESCOTILLA_REDONDA, crearSync, crearReproductor, cronoSeguir } from "./multimedia.js";
+import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, ESCOTILLA_REDONDA, RELOJ_EN_PANTALLAS, crearSync, crearReproductor, cronoSeguir, cronoTranscurridoMs } from "./multimedia.js";
 
 const SESION = "navidad_lugo"; // ← igual que en jugador.html y maestro.html
 const QS = new URLSearchParams(location.search), me = QS.get("p");
@@ -121,12 +140,41 @@ function prepararMar() {
   }
 }
 
+// Animación ligera sobre el fondo: nieve en el poblado, destellos y niebla en la gruta
+function prepararAnimado() {
+  document.body.classList.add("con-fondo");
+  const a = document.getElementById("animado");
+  if (me === "proyector") {
+    for (let i = 0; i < 90; i++) {
+      const c = document.createElement("i"); c.className = "copo"; const z = 2 + Math.random() * 5;
+      c.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;opacity:${.5 + Math.random() * .5};animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s`;
+      a.appendChild(c);
+    }
+  } else if (me === "pantalla") {
+    for (let i = 0; i < 26; i++) {
+      const d = document.createElement("i"); d.className = "destello";
+      const lado = Math.random() < .5 ? Math.random() * 30 : 70 + Math.random() * 30;
+      d.style.cssText = `left:${lado}%;top:${5 + Math.random() * 85}%;animation-delay:${-Math.random() * 4}s;animation-duration:${3 + Math.random() * 3}s`;
+      a.appendChild(d);
+    }
+    for (let i = 0; i < 3; i++) {
+      const n = document.createElement("i"); n.className = "niebla";
+      n.style.cssText = `left:${-20 + i * 35}%;animation-delay:${-i * 9}s`; a.appendChild(n);
+    }
+    for (let i = 0; i < 25; i++) {
+      const c = document.createElement("i"); c.className = "copo"; const z = 2 + Math.random() * 3;
+      c.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;opacity:.5;animation-duration:${14 + Math.random() * 12}s;animation-delay:${-Math.random() * 25}s`;
+      a.appendChild(c);
+    }
+  }
+}
+
 function arrancar() {
   const P = PANTALLAS[me];
   document.title = `${P.nombre} · O Corazón do Nadal`;
   document.getElementById("p-nombre").textContent = `${P.icono} ${P.nombre}`;
   document.getElementById("p-sala").textContent = P.sala;
-  if (FONDO_ESPERA[me]) document.getElementById("fondo").style.backgroundImage = `url("${FONDO_ESPERA[me]}")`;
+  if (FONDO_ESPERA[me]) { document.getElementById("fondo").style.backgroundImage = `url("${FONDO_ESPERA[me]}")`; prepararAnimado(); }
 
   if (me === "escotilla") prepararMar();
   const est = document.getElementById("estado"), estT = document.getElementById("estado-t");
@@ -166,6 +214,25 @@ function arrancar() {
 
   const sync = crearSync(me);
   let ultimoDoc = {};
+  // Temporizador arriba a la derecha (mismo reloj que el panel maestro y la tablet)
+  const relojOn = RELOJ_EN_PANTALLAS && QS.get("reloj") !== "no";
+  const reloj = document.getElementById("reloj"), relojT = document.getElementById("reloj-t");
+  let relojFijo = null;
+  setInterval(() => {
+    const d = ultimoDoc;
+    if (!relojOn || !d.activo || !d.inicio_ms) { reloj.className = ""; relojFijo = null; return; }
+    const total = d.duracion_s || 3000;
+    const todas = d.total_pruebas && (d.resueltas || []).length >= d.total_pruebas;
+    let left;
+    if (d.tiempo_agotado) left = 0;
+    else if (todas && relojFijo !== null) left = relojFijo;
+    else left = Math.max(0, total - Math.floor(cronoTranscurridoMs(d) / 1000));
+    if (todas && relojFijo === null) relojFijo = left;
+    if (!todas) relojFijo = null;
+    relojT.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    const pct = left / total;
+    reloj.className = "show" + (pct < .15 ? " critico" : pct < .3 ? " urgente" : "") + (d.pausado || todas ? " parado" : "");
+  }, 500);
   onSnapshot(ref, snap => {
     conectado = true; pintar();
     ultimoDoc = snap.exists() ? snap.data() : {};
