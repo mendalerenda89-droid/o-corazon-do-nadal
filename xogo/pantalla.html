@@ -45,6 +45,18 @@ h1{font-family:'Cinzel Decorative',serif;color:#E2B663;font-size:clamp(30px,6vw,
 #reloj.critico{color:#FF6B6B;border-color:rgba(255,107,107,.8);animation:relojLatido 1s ease-in-out infinite}
 #reloj.parado{opacity:.75}
 @keyframes relojLatido{50%{transform:scale(1.06)}}
+/* juegos de la sala arriba a la izquierda (debajo de los vídeos) */
+#juegos{position:fixed;top:18px;left:22px;z-index:400;display:none;flex-direction:column;gap:6px;padding:12px 18px 14px;border-radius:16px;
+  background:rgba(4,10,24,.62);border:1px solid rgba(226,182,99,.45);box-shadow:0 4px 18px rgba(0,0,0,.45);max-width:42vw}
+#juegos.show{display:flex}
+#juegos .jt{font:700 clamp(11px,1.1vw,16px)/1 'Cinzel',serif;letter-spacing:3px;color:#E2B663;text-transform:uppercase;margin-bottom:4px}
+#juegos .j{display:flex;align-items:center;gap:12px;font:600 clamp(18px,1.9vw,30px)/1.25 'Cinzel',serif;color:#F2EBDD}
+#juegos .j .n{flex:none;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;font-size:.62em;
+  background:rgba(226,182,99,.18);border:1px solid rgba(226,182,99,.6);color:#F3D58A}
+#juegos .j .e{flex:none;width:1.2em;text-align:center}
+#juegos .j.ok{color:#8FD9A8}
+#juegos .j.ok .t{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+#juegos .j.ok .n{background:#2E9D5B;border-color:#8FD9A8;color:#fff}
 /* escotilla de la sala 2: mar de noche mientras no suena nada */
 #reposo{display:none}
 body.escotilla #reposo{display:flex;z-index:10}
@@ -88,13 +100,14 @@ body.sin-marco #reposo .mm-marco,body.sin-marco #reposo .mm-vidrio{width:100%;he
   <div class="lista" id="menu-lista"></div>
 </div>
 
+<div id="juegos" aria-label="Juegos de esta sala"></div>
 <div id="reloj" aria-label="Tiempo restante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="reloj-t">50:00</span></div>
 <div id="estado"><i></i><span id="estado-t">Conectando…</span></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, ESCOTILLA_REDONDA, RELOJ_EN_PANTALLAS, crearSync, crearReproductor, cronoSeguir, cronoTranscurridoMs } from "./multimedia.js";
+import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, ESCOTILLA_REDONDA, RELOJ_EN_PANTALLAS, JUEGOS_EN_PANTALLAS, JUEGOS_SALA, SALA_PANTALLA, crearSync, crearReproductor, cronoSeguir, cronoTranscurridoMs } from "./multimedia.js";
 
 const SESION = "navidad_lugo"; // ← igual que en jugador.html y maestro.html
 const QS = new URLSearchParams(location.search), me = QS.get("p");
@@ -233,9 +246,26 @@ function arrancar() {
     const pct = left / total;
     reloj.className = "show" + (pct < .15 ? " critico" : pct < .3 ? " urgente" : "") + (d.pausado || todas ? " parado" : "");
   }, 500);
+  // Juegos de esta sala arriba a la izquierda
+  const juegosEl = document.getElementById("juegos");
+  const miSala = Object.keys(SALA_PANTALLA).find(k => SALA_PANTALLA[k] === me);
+  const misJuegos = (JUEGOS_EN_PANTALLAS && QS.get("juegos") !== "no" && JUEGOS_SALA[miSala]) || [];
+  let juegosClave = "";
+  const pintarJuegos = d => {
+    if (!misJuegos.length || !d.activo) { juegosEl.className = ""; juegosClave = ""; return; }
+    const res = new Set((d.resueltas || []).map(Number));
+    const clave = misJuegos.map(j => res.has(j.id) ? 1 : 0).join("");
+    if (clave !== juegosClave) {
+      juegosClave = clave;
+      juegosEl.innerHTML = '<div class="jt">Juegos de esta sala</div>' + misJuegos.map(j =>
+        `<div class="j${res.has(j.id) ? " ok" : ""}"><span class="n">${res.has(j.id) ? "✓" : j.id}</span><span class="e">${j.emoji}</span><span class="t">${j.titulo}</span></div>`).join("");
+    }
+    juegosEl.className = "show";
+  };
   onSnapshot(ref, snap => {
     conectado = true; pintar();
     ultimoDoc = snap.exists() ? snap.data() : {};
+    pintarJuegos(ultimoDoc);
     rep.ejecutar(sync(ultimoDoc));
   }, e => { conectado = false; pintar(); console.error(e); });
 
