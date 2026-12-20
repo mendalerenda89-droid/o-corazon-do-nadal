@@ -248,7 +248,7 @@ export function crearReproductor({ me, estilo = "pantalla", guardar = () => {}, 
   function medio() { return actual && esAudio(actual.archivo) ? audio : video; }
   function limpiar() {
     clearTimeout(guardia);
-    [video, audio].forEach(m => { m.onended = m.onerror = m.onloadedmetadata = null; try { m.pause(); } catch (e) {} });
+    [video, audio].forEach(m => { m.onended = m.onerror = m.onloadedmetadata = m.onplaying = m.ontimeupdate = null; try { m.pause(); } catch (e) {} });
     btn.classList.remove("show");
   }
   function fin(estado) {
@@ -282,10 +282,17 @@ export function crearReproductor({ me, estilo = "pantalla", guardar = () => {}, 
     ov.querySelector(".mm-tit").textContent = actual.titulo || "";
     m.onended = () => my === gen && fin("terminado");
     m.onerror = () => my === gen && fin("error");
-    m.onloadedmetadata = () => {   // por si el vídeo se queda colgado: se cierra al acabar su duración
+    // Vigilante por si el vídeo se queda colgado: cuenta lo que FALTA por ver y se renueva mientras avanza,
+    // así una pausa para cargar o esperar el toque nunca corta el vídeo antes de su final.
+    const armar = () => {
+      if (my !== gen) return;
       clearTimeout(guardia);
-      if (isFinite(m.duration) && m.duration > 0) guardia = setTimeout(() => my === gen && fin("terminado"), (m.duration + 6) * 1000);
+      const falta = isFinite(m.duration) && m.duration > 0 ? Math.max(0, m.duration - (m.currentTime || 0)) : 0;
+      guardia = setTimeout(() => my === gen && fin("terminado"), (falta + 25) * 1000);
     };
+    m.onplaying = armar;
+    m.ontimeupdate = armar;
+    m.onloadedmetadata = null;
     m.src = actual.archivo; try { m.currentTime = 0; } catch (e) {}
     intentar();
   }
@@ -318,6 +325,10 @@ export function crearReproductor({ me, estilo = "pantalla", guardar = () => {}, 
     // Llamar desde un toque del usuario: a partir de ahí el navegador deja sonar vídeos solos
     desbloquear() {
       sonidoOk = true;
+      if (actual) {   // ya hay algo sonando o esperando: no lo pausamos, solo lo arrancamos si estaba parado
+        const m = medio(); if (m.paused) intentar();
+        onCambio(info()); return;
+      }
       try {
         video.muted = true; const p = video.play(); if (p && p.catch) p.catch(() => {});
         video.pause(); video.muted = false;
