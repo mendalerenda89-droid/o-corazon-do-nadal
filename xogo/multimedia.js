@@ -71,6 +71,22 @@ export const FONDO_ESPERA = { proyector: "media/fondo_poblado.jpg", pantalla: "m
 // Temporizador arriba a la derecha en el proyector, la escotilla y la pantalla (para quitarlo en una: ...&reloj=no)
 export const RELOJ_EN_PANTALLAS = true;
 
+// Lista de juegos de cada sala en su pantalla (arriba a la izquierda).
+// Las resueltas salen con ✓. Si cambiáis nombres en jugador.html, cambiadlos también aquí.
+// Para quitar la lista de una pantalla: añadid &juegos=no a su enlace.
+export const JUEGOS_EN_PANTALLAS = true;
+export const JUEGOS_SALA = {
+  1: [ { id: 1, emoji: "❄️", titulo: "Los copos de nieve" },
+       { id: 2, emoji: "🏮", titulo: "Los farolillos del barco" },
+       { id: 3, emoji: "🎁", titulo: "Los regalos robados" } ],
+  2: [ { id: 4, emoji: "🦜", titulo: "El mensaje del loro" },
+       { id: 5, emoji: "🕰️", titulo: "El reloj del capitán" },
+       { id: 6, emoji: "🗺️", titulo: "El mapa del tesoro" } ],
+  3: [ { id: 7, emoji: "ᚱ", titulo: "La puerta de las runas" },
+       { id: 8, emoji: "🧰", titulo: "El baúl de los piratas" },
+       { id: 9, emoji: "🧭", titulo: "La brújula mágica" } ],
+};
+
 // La escotilla de la sala 2, redonda (true) o rectangular (false)
 export const ESCOTILLA_REDONDA = true;
 
