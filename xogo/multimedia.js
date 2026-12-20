@@ -47,8 +47,8 @@ export const AL_RESOLVER = {
   5: { sala: 2, archivo: "media/sala2_prueba5.mp4", titulo: "El capitán: ¡mi reloj!" },
   6: { sala: 2, archivo: "media/sala2_prueba6.mp4", titulo: "El capitán: ¡mi mapa!" },
   7: { sala: 3, archivo: "media/sala3_prueba7.mp4", titulo: "La puerta de las runas" },
-  8: { sala: 3, archivo: "media/sala3_prueba8.mp4", titulo: "El baúl de los piratas" },
-  9: { sala: 3, archivo: "media/sala3_prueba9.mp4", titulo: "La brújula mágica" },   // después sale el vídeo final
+  8: { sala: 3, archivo: "media/sala3_prueba8.mp4", titulo: "Las piedras que susurran" },
+  9: { sala: 3, archivo: "media/sala3_prueba9.mp4", titulo: "La linterna del náufrago" },   // después sale el vídeo final
 };
 
 // Vídeo final (al resolver TODAS las pruebas). El archivo se elige en el panel maestro (video_final.mp4).
@@ -83,8 +83,8 @@ export const JUEGOS_SALA = {
        { id: 5, emoji: "🕰️", titulo: "El reloj del capitán" },
        { id: 6, emoji: "🗺️", titulo: "El mapa del tesoro" } ],
   3: [ { id: 7, emoji: "ᚱ", titulo: "La puerta de las runas" },
-       { id: 8, emoji: "🧰", titulo: "El baúl de los piratas" },
-       { id: 9, emoji: "🧭", titulo: "La brújula mágica" } ],
+       { id: 8, emoji: "🪨", titulo: "Las piedras que susurran" },
+       { id: 9, emoji: "🔦", titulo: "La linterna del náufrago" } ],
 };
 
 // La escotilla de la sala 2, redonda (true) o rectangular (false)

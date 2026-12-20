@@ -417,7 +417,7 @@ import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { crearEspirito, decidirPista, extraPista, entradaLog, FRASES, norm as normE, algunha, nomeado, ao_chou }
   from "./espirito-core.js";   // o Espírito do Nadal (pistas e frases: espirito-core.js)
-import { crearSync, crearReproductor, VIDEO_FINAL, ESTADOS_FIN, cronoTranscurridoMs, cronoSeguir, ESPIRITU_ACTIVO } from "./multimedia.js?v=20261220b"; // vídeos y audios de la escotilla (sala 2)
+import { crearSync, crearReproductor, VIDEO_FINAL, ESTADOS_FIN, cronoTranscurridoMs, cronoSeguir, ESPIRITU_ACTIVO } from "./multimedia.js?v=20261220c"; // vídeos y audios de la escotilla (sala 2)
 
 // ══════════════════════════════════════════════
 // PROBAS DE «O CORAZÓN DO NADAL» — edita aquí
@@ -508,25 +508,25 @@ const PRUEBAS=[
   },
   {
     id:8,
-    alias:["baul","baules","candado","piratas"],
-    titulo:"El baúl de los piratas",
-    emoji:"🧰",
+    alias:["piedras","piedra","susurran","rocas"],
+    titulo:"Las piedras que susurran",
+    emoji:"🪨",
     tipo:"acertijo",
-    inst:"El baúl tiene un candado de cuatro colores: rojo, verde, azul y dorado. Por todo el barco hay números de esos colores. Ordenadlos así y abrid el baúl.",
-    respuesta:"3185",
-    ayuda:"Un número por color, en el orden rojo, verde, azul y dorado.",
-    cel:"El baúl se abre... dentro hay algo que brilla."
+    inst:"Algunas piedras de la gruta se mueven. Buscad detrás de ellas los símbolos y los números, y ordenadlos como dice la rima del capitán Drake.",
+    respuesta:"4721",
+    ayuda:"Un número por símbolo, en el orden de la rima.",
+    cel:"Las piedras dejan de susurrar... la gruta os abre el camino."
   },
   {
     id:9,
-    alias:["brujula","brujulas","agujas","compas"],
-    titulo:"La brújula mágica",
-    emoji:"🧭",
+    alias:["linterna","naufrago","luz","huellas"],
+    titulo:"La linterna del náufrago",
+    emoji:"🔦",
     tipo:"acertijo",
-    inst:"¡Habéis encontrado la brújula! Colocadla en su sitio y girad sus cuatro agujas hasta que señalen las letras correctas. Escribid la palabra que forman.",
-    respuesta:"NAVIDAD",
-    ayuda:"La palabra tiene 7 letras. Empezad por la aguja del Norte.",
-    cel:"La brújula vuelve a latir. ¡El hielo se detiene y el trineo puede volar!"
+    inst:"En la oscuridad de la gruta hay marcas que no se ven. Encontrad la linterna del náufrago, seguid sus huellas y reunid las cifras escondidas.",
+    respuesta:"2512",
+    ayuda:"Seguid las huellas en orden: cada una os lleva a la siguiente cifra.",
+    cel:"La luz revela el último secreto... ¡la brújula mágica está a vuestro alcance!"
   }
 ];
 
