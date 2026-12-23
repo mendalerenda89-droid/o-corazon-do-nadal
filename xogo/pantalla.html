@@ -108,6 +108,7 @@ body.sin-marco #reposo .mm-marco,body.sin-marco #reposo .mm-vidrio{width:100%;he
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { PANTALLAS, FONDO_ESPERA, ESTADOS_FIN, ESCOTILLA_REDONDA, RELOJ_EN_PANTALLAS, JUEGOS_EN_PANTALLAS, JUEGOS_SALA, SALA_PANTALLA, crearSync, crearReproductor, cronoSeguir, cronoTranscurridoMs } from "./multimedia.js?v=20261220c";
+import { crearReceptorVoz } from "./voz.js?v=20261223";
 
 const SESION = "navidad_lugo"; // ← igual que en jugador.html y maestro.html
 const QS = new URLSearchParams(location.search), me = QS.get("p");
@@ -210,6 +211,7 @@ function arrancar() {
   const db = getFirestore(app);
   const ref = doc(db, "juego", SESION);
   const guardar = data => setDoc(ref, data, { merge: true }).catch(e => { conectado = false; pintar(); console.error(e); });
+  const voz = crearReceptorVoz({ me, guardar });
 
   let ultimoEnvio = 0;
   const latido = extra => { ultimoEnvio = Date.now(); guardar({ pantallas: { [me]: { visto: Date.now(), ...rep.estado, ...(extra || {}) } } }); };
@@ -267,6 +269,7 @@ function arrancar() {
     ultimoDoc = snap.exists() ? snap.data() : {};
     pintarJuegos(ultimoDoc);
     rep.ejecutar(sync(ultimoDoc));
+    voz.alCambiar(ultimoDoc);
   }, e => { conectado = false; pintar(); console.error(e); });
 
   // Activar sonido (un toque) + pantalla completa + que no se apague
@@ -275,7 +278,7 @@ function arrancar() {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pedirWake(); });
   const claseBase = me === "escotilla" ? "escotilla" + (conMarco ? "" : " sin-marco") : "";
   document.getElementById("activar").addEventListener("click", async () => {
-    rep.desbloquear();
+    rep.desbloquear(); voz.desbloquear();
     document.body.className = claseBase;
     try { await document.documentElement.requestFullscreen(); } catch (e) {}
     pedirWake(); pintar();
@@ -287,7 +290,7 @@ function arrancar() {
   // Si ya hay permiso de autoplay (Chrome con el acceso directo del portátil), se activa sola
   try {
     const ctx = new AudioContext();
-    if (ctx.state === "running") { rep.desbloquear(); document.body.className = claseBase; pedirWake(); }
+    if (ctx.state === "running") { rep.desbloquear(); voz.desbloquear(); document.body.className = claseBase; pedirWake(); }
     ctx.close();
   } catch (e) {}
   pintar();
