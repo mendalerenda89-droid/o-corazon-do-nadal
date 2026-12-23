@@ -336,6 +336,14 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
       <button class="btn-preset" onclick="mmIntro()">▶ Poner la introducción</button>
       <button class="btn-preset" onclick="mmParar('todas')">⏹ Parar todas las pantallas</button>
     </div>
+    <div id="voz-caja" style="margin-top:14px;padding:12px 14px;border:1px solid var(--border,#444);border-radius:10px">
+      <div style="font-weight:700;margin-bottom:8px">🎙️ Hablar a las 3 salas (proyector, escotilla y gruta a la vez)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn-preset" id="voz-walkie" style="touch-action:none;user-select:none;-webkit-user-select:none">🎙️ Mantén pulsado para hablar</button>
+        <button class="btn-preset" id="voz-directo">📡 Empezar en directo</button>
+        <span id="voz-estado" style="font-size:.9em;opacity:.85">Walkie: pulsa, habla y suelta · Directo: se oye al momento hasta que lo pares</span>
+      </div>
+    </div>
     <div class="mm-sub">Lanzar a mano</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="mm-biblio"></div>
     <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -461,6 +469,7 @@ import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/fireb
 import { getFirestore, doc, onSnapshot, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { PANTALLAS, INTRO, AL_RESOLVER, BIBLIOTECA, VIDEO_FINAL, ESPIRITU_ACTIVO, pantallaDe, cronoTranscurridoMs, cronoParar, cronoSeguir } from "./multimedia.js?v=20261220c";
+import { crearEmisorVoz } from "./voz.js?v=20261223";
 
 // ══════════════════════════════════════════════
 // PRUEBAS — edita las respuestas aquí O en el
@@ -508,6 +517,24 @@ function conectar(cfg){
     escuchar();
   }catch(e){setConn('err');console.error(e);}
 }
+
+// ── Voz del game master a las 3 salas ──
+const vozEstado=document.getElementById('voz-estado'), vozWalkie=document.getElementById('voz-walkie'), vozDirecto=document.getElementById('voz-directo');
+const vozEmisor=crearEmisorVoz({guardar:data=>setDoc(doc(db,'juego',SESION),data,{merge:true}),onEstado:(est,txt)=>{
+  vozEstado.textContent=txt;
+  vozWalkie.style.background=est==='grabando'?'#b3261e':'';vozWalkie.style.color=est==='grabando'?'#fff':'';
+  const enVivo=vozEmisor&&vozEmisor.enDirecto();
+  vozDirecto.textContent=enVivo?'⏹ Terminar directo':'📡 Empezar en directo';
+  vozDirecto.style.background=enVivo?'#b3261e':'';vozDirecto.style.color=enVivo?'#fff':'';
+  vozWalkie.disabled=!!enVivo;
+}});
+const vozIni=e=>{e.preventDefault();vozEmisor.walkieEmpezar();};
+const vozFin=e=>{e.preventDefault();vozEmisor.walkieSoltar();};
+vozWalkie.addEventListener('pointerdown',vozIni);
+['pointerup','pointercancel','pointerleave'].forEach(ev=>vozWalkie.addEventListener(ev,vozFin));
+vozWalkie.addEventListener('contextmenu',e=>e.preventDefault());
+vozDirecto.addEventListener('click',()=>vozEmisor.enDirecto()?vozEmisor.directoParar():vozEmisor.directoEmpezar());
+
 async function guardar(data){
   if(!db)return;
   try{await setDoc(doc(db,'juego',SESION),data,{merge:true});setConn('ok');}
@@ -517,6 +544,7 @@ function escuchar(){
   if(!db)return;
   if(unsubscribe)unsubscribe();
   unsubscribe=onSnapshot(doc(db,'juego',SESION),snap=>{
+    try{ if(snap.exists()) vozEmisor.alCambiar(snap.data()); }catch(e){}
     setConn('ok');
     if(!snap.exists()){renderMaestro({resueltas:[],intentosPorPrueba:{}});return;}
     const d=snap.data();
