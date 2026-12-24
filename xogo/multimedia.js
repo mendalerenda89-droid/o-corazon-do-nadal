@@ -59,6 +59,7 @@ export const VIDEO_FINAL = { pantalla: "pantalla" };
 // Botones para lanzar a mano desde el panel maestro (mensajes del capitán, sustos, ambiente…)
 export const BIBLIOTECA = [
   { titulo: "Loro: «¡Norte!» (pista de la prueba del loro)", archivo: "media/loro_norte.mp4", pantalla: "escotilla" },
+  { titulo: "Pista del tangram (foto unos segundos)",  archivo: "media/pista_tangram.mp4", pantalla: "escotilla" },
   { titulo: "Capitán: «¡Intrusos en mi barco!»", archivo: "media/capitan_intrusos.mp4", pantalla: "escotilla" },
   { titulo: "Capitán: «Os queda poco tiempo…»",  archivo: "media/capitan_tiempo.mp4",   pantalla: "escotilla" },
   { titulo: "Campanas del puerto",                archivo: "media/campanas.mp3",          pantalla: "proyector" },
