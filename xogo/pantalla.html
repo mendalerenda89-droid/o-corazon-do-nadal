@@ -36,6 +36,13 @@ h1{font-family:'Cinzel Decorative',serif;color:#E2B663;font-size:clamp(30px,6vw,
 .nota{max-width:620px;font-size:14px;color:#8aa0bf;line-height:1.5}
 .lista{display:flex;flex-direction:column;gap:14px}
 /* temporizador arriba a la derecha (encima de todo, también de los vídeos) */
+#ayuda{position:fixed;inset:0;z-index:520;display:none;align-items:center;justify-content:center;padding:6vw;background:rgba(4,10,22,.55);backdrop-filter:blur(2px)}
+#ayuda.show{display:flex;animation:ayIn .6s ease}
+#ayuda .caja{max-width:80vw;padding:clamp(22px,4vw,48px) clamp(26px,5vw,64px);border-radius:22px;text-align:center;
+ background:linear-gradient(180deg,rgba(18,34,58,.95),rgba(10,20,38,.95));border:2px solid #E2B663;box-shadow:0 0 60px rgba(226,182,99,.35)}
+#ayuda .t{font-family:'Cinzel',serif;color:#E2B663;font-size:clamp(16px,2.4vw,26px);letter-spacing:3px;margin-bottom:14px}
+#ayuda .m{font-family:'Manrope',sans-serif;font-weight:700;color:#fff;font-size:clamp(26px,4.6vw,60px);line-height:1.25;white-space:pre-wrap}
+@keyframes ayIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 #reloj{position:fixed;top:18px;right:22px;z-index:560;display:none;align-items:center;gap:10px;padding:8px 18px 8px 14px;border-radius:999px;
   background:rgba(4,10,24,.62);border:1px solid rgba(226,182,99,.55);box-shadow:0 4px 18px rgba(0,0,0,.45);
   font:700 clamp(22px,2.6vw,40px)/1 'Cinzel',serif;color:#F3D58A;letter-spacing:2px;font-variant-numeric:tabular-nums}
@@ -100,6 +107,7 @@ body.sin-marco #reposo .mm-marco,body.sin-marco #reposo .mm-vidrio{width:100%;he
   <div class="lista" id="menu-lista"></div>
 </div>
 
+<div id="ayuda" aria-live="polite"><div class="caja"><div class="t">✨ Una ayuda del Espíritu de la Navidad ✨</div><div class="m" id="ayuda-m"></div></div></div>
 <div id="juegos" aria-label="Juegos de esta sala"></div>
 <div id="reloj" aria-label="Tiempo restante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="reloj-t">50:00</span></div>
 <div id="estado"><i></i><span id="estado-t">Conectando…</span></div>
@@ -268,6 +276,9 @@ function arrancar() {
     conectado = true; pintar();
     ultimoDoc = snap.exists() ? snap.data() : {};
     pintarJuegos(ultimoDoc);
+    const ay = (ultimoDoc.ayuda_pantallas && ultimoDoc.ayuda_pantallas.texto) || "";
+    document.getElementById("ayuda-m").textContent = ay;
+    document.getElementById("ayuda").className = ay ? "show" : "";
     rep.ejecutar(sync(ultimoDoc));
     voz.alCambiar(ultimoDoc);
   }, e => { conectado = false; pintar(); console.error(e); });
