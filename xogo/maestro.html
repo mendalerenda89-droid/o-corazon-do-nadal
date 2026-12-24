@@ -293,6 +293,15 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
     </div>
   </div>
 
+  <!-- WALKIE -->
+  <div class="sec">
+    <div class="sec-title">🎙️ Walkie · hablar a las 3 salas</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <button class="btn-preset" id="voz-walkie" style="touch-action:none;user-select:none;-webkit-user-select:none;flex:0 1 420px;padding:18px;font-size:16px">🎙️ Mantén pulsado para hablar</button>
+      <div id="voz-estado" style="font-size:12px;opacity:.85;flex:1;min-width:200px">Pulsa, habla y suelta: se oye en el proyector, la escotilla y la gruta.</div>
+    </div>
+  </div>
+
   <!-- RELOXO DO CAPITÁN -->
   <div class="sec" id="sec-reloxo">
     <div class="sec-title">🕰 Reloxo do capitán · tablet del jugador</div>
@@ -309,20 +318,6 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
     </div>
   </div>
 
-  <!-- VÍDEO FINAL -->
-  <div class="sec">
-    <div class="sec-title">🎬 Vídeo final</div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <input class="msg-input" id="video-url" type="text" placeholder="video_final.mp4" style="flex:1;min-width:220px">
-      <button class="btn-enviar" onclick="guardarVideoUrl()">Guardar</button>
-      <span class="badge lck" id="video-estado">— Pendiente</span>
-    </div>
-    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn-preset" onclick="ordenVideo('saltar')">⏭ Saltar vídeo y dar pista</button>
-      <button class="btn-preset" onclick="ordenVideo('repetir')">↺ Repetir vídeo</button>
-    </div>
-    <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;" id="video-nota">Al superar todas las pruebas, la tablet reproduce este vídeo a pantalla completa y después muestra la frase final. Si el vídeo no carga, muestra la frase directamente.</div>
-  </div>
 
   <!-- PANTALLAS Y MULTIMEDIA -->
   <div class="sec">
@@ -336,21 +331,17 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
       <button class="btn-preset" onclick="mmIntro()">▶ Poner la introducción</button>
       <button class="btn-preset" onclick="mmParar('todas')">⏹ Parar todas las pantallas</button>
     </div>
-    <div id="voz-caja" style="margin-top:14px;padding:12px 14px;border:1px solid var(--border,#444);border-radius:10px">
-      <div style="font-weight:700;margin-bottom:8px">🎙️ Hablar a las 3 salas (proyector, escotilla y gruta a la vez)</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <button class="btn-preset" id="voz-walkie" style="touch-action:none;user-select:none;-webkit-user-select:none">🎙️ Mantén pulsado para hablar</button>
-        <button class="btn-preset" id="voz-directo">📡 Empezar en directo</button>
-        <span id="voz-estado" style="font-size:.9em;opacity:.85">Walkie: pulsa, habla y suelta · Directo: se oye al momento hasta que lo pares</span>
-      </div>
-    </div>
     <div class="mm-sub">Lanzar a mano</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="mm-biblio"></div>
-    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <input class="msg-input" id="mm-archivo" type="text" placeholder="media/archivo.mp4 o .mp3" style="flex:1;min-width:200px">
-      <select class="msg-input" id="mm-destino" style="width:auto"></select>
-      <button class="btn-enviar" onclick="mmLanzarLibre()">▶ Lanzar</button>
+    <div class="mm-sub">Ayuda escrita en las pantallas (proyector, escotilla y gruta)</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">
+      <textarea class="msg-input" id="ayuda-texto" maxlength="220" rows="2" placeholder="Escribe una pequeña ayuda para que salga en todas las pantallas..." style="flex:1;min-width:240px;resize:vertical;font-family:inherit"></textarea>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-enviar" onclick="enviarAyuda()">📺 Mostrar en pantallas</button>
+        <button class="btn-borrar" style="width:auto;padding:8px 14px" onclick="quitarAyuda()">✕ Quitar de las pantallas</button>
+      </div>
     </div>
+    <div style="margin-top:6px;font-size:12px" id="ayuda-estado"><span style="color:var(--text-muted)">Ahora mismo no hay ninguna ayuda en pantalla.</span></div>
     <div class="mm-sub">Qué suena al resolver cada prueba (se cambia en multimedia.js)</div>
     <table class="mm-tabla"><tbody id="mm-tabla"></tbody></table>
     <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;">Cada pantalla tiene que tener abierta su página y el sonido activado (un toque al montar la sala). Si una prueba se abre con el enchufe, pulsa «✓ Marcar» en la tabla de pruebas y la historia sigue igual.</div>
@@ -462,6 +453,20 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
       </div>
     </div>
   </div>
+  <!-- VÍDEO FINAL -->
+  <div class="sec">
+    <div class="sec-title">🎬 Vídeo final</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input class="msg-input" id="video-url" type="text" placeholder="video_final.mp4" style="flex:1;min-width:220px">
+      <button class="btn-enviar" onclick="guardarVideoUrl()">Guardar</button>
+      <span class="badge lck" id="video-estado">— Pendiente</span>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-preset" onclick="ordenVideo('saltar')">⏭ Saltar vídeo y dar pista</button>
+      <button class="btn-preset" onclick="ordenVideo('repetir')">↺ Repetir vídeo</button>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--text-muted);font-style:italic;" id="video-nota">Al superar todas las pruebas, la tablet reproduce este vídeo a pantalla completa y después muestra la frase final. Si el vídeo no carga, muestra la frase directamente.</div>
+  </div>
 </main>
 
 <script type="module">
@@ -519,21 +524,33 @@ function conectar(cfg){
 }
 
 // ── Voz del game master a las 3 salas ──
-const vozEstado=document.getElementById('voz-estado'), vozWalkie=document.getElementById('voz-walkie'), vozDirecto=document.getElementById('voz-directo');
+const vozEstado=document.getElementById('voz-estado'), vozWalkie=document.getElementById('voz-walkie');
 const vozEmisor=crearEmisorVoz({guardar:data=>setDoc(doc(db,'juego',SESION),data,{merge:true}),onEstado:(est,txt)=>{
   vozEstado.textContent=txt;
   vozWalkie.style.background=est==='grabando'?'#b3261e':'';vozWalkie.style.color=est==='grabando'?'#fff':'';
-  const enVivo=vozEmisor&&vozEmisor.enDirecto();
-  vozDirecto.textContent=enVivo?'⏹ Terminar directo':'📡 Empezar en directo';
-  vozDirecto.style.background=enVivo?'#b3261e':'';vozDirecto.style.color=enVivo?'#fff':'';
-  vozWalkie.disabled=!!enVivo;
 }});
 const vozIni=e=>{e.preventDefault();vozEmisor.walkieEmpezar();};
 const vozFin=e=>{e.preventDefault();vozEmisor.walkieSoltar();};
 vozWalkie.addEventListener('pointerdown',vozIni);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>vozWalkie.addEventListener(ev,vozFin));
 vozWalkie.addEventListener('contextmenu',e=>e.preventDefault());
-vozDirecto.addEventListener('click',()=>vozEmisor.enDirecto()?vozEmisor.directoParar():vozEmisor.directoEmpezar());
+
+// ── Ayuda escrita en las pantallas ──
+window.enviarAyuda=async function(){
+  const t=document.getElementById('ayuda-texto').value.trim();
+  if(!t){alert('Escribe primero la ayuda.');return;}
+  await guardar({ayuda_pantallas:{texto:t,ts:Date.now()}});
+  addLog('info',`📺 Ayuda en pantallas: <em>${t.replace(/</g,'&lt;')}</em>`);
+};
+window.quitarAyuda=async function(){
+  await guardar({ayuda_pantallas:{texto:'',ts:Date.now()}});
+  document.getElementById('ayuda-texto').value='';
+  addLog('info','📺 Ayuda quitada de las pantallas.');
+};
+function pintarAyuda(d){
+  const t=(d.ayuda_pantallas&&d.ayuda_pantallas.texto)||'', el=document.getElementById('ayuda-estado');
+  el.innerHTML=t?`<span style="color:var(--amber);font-weight:700">● En pantalla ahora:</span> <em>${t.replace(/</g,'&lt;')}</em>`:'<span style="color:var(--text-muted)">Ahora mismo no hay ninguna ayuda en pantalla.</span>';
+}
 
 async function guardar(data){
   if(!db)return;
@@ -548,6 +565,7 @@ function escuchar(){
     setConn('ok');
     if(!snap.exists()){renderMaestro({resueltas:[],intentosPorPrueba:{}});return;}
     const d=snap.data();
+    try{pintarAyuda(d);}catch(e){}
     juegoActivo=!!d.activo; tiempoAgotado=!!d.tiempo_agotado; pausado=!!d.pausado;
     if(d.inicio_ms) tiempoInicio=d.inicio_ms;
     else tiempoInicio=null;
@@ -633,7 +651,7 @@ window.resetearPartida=async function(){
   document.getElementById('crono-fill').className='crono-fill';
   actualizarControles();
   const tsR=Date.now();
-  await guardar({partida_id:null,crono_parado:{pausa:0,intro:0},pausa_acum_ms:0,activo:false,pausado:false,tiempo_agotado:false,inicio_ms:null,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:tsR},reloxo_cmd:'reset',reloxo_cmd_ts:tsR,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto'});
+  await guardar({partida_id:null,crono_parado:{pausa:0,intro:0},pausa_acum_ms:0,activo:false,pausado:false,tiempo_agotado:false,inicio_ms:null,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0,video_estado:'',reloxo:{corda:false,tapa:false,marcas:[],ts:tsR},reloxo_cmd:'reset',reloxo_cmd_ts:tsR,espirito_log:[],espirito_pistas:0,espirito_nivel:{},espirito_fase:'auto',ayuda_pantallas:{texto:'',ts:tsR}});
   addLog('info','<strong>Partida reiniciada</strong>.');
 };
 
@@ -898,10 +916,7 @@ window.mmIntro=async()=>{
   if(juegoActivo&&INTRO.parar_reloj){ const u=cronoParar(mmDoc,'intro'); if(u) await guardar(u); }
   mmLanzar(pantallaDe(INTRO),INTRO.archivo,INTRO.titulo||'Introducción');
 };
-window.mmLanzarLibre=function(){
-  const a=document.getElementById('mm-archivo').value.trim(); if(!a) return;
-  mmLanzar(document.getElementById('mm-destino').value,a,a);
-};
+
 window.mmProbar=function(id){ const it=AL_RESOLVER[id]; if(it&&it.archivo) mmLanzar(pantallaDe(it),it.archivo,it.titulo); };
 // Tabla «qué suena al resolver» con ▶ Probar y ✓ Resolver (para cuando gritan la solución)
 let mmTablaClave=null;
@@ -943,10 +958,9 @@ window.marcarResuelta=async function(id){
   addLog('ok',`✓ Marcada a mano: <strong>${p?.emoji||''} ${p?.titulo||id}</strong>.`);
 };
 (function(){
-  document.getElementById('mm-biblio').innerHTML=BIBLIOTECA.map((b,i)=>
+  document.getElementById('mm-biblio').innerHTML=BIBLIOTECA.map((b,i)=>!/loro/i.test(b.titulo)?'':
     `<button class="btn-preset" onclick="mmLanzar('${b.pantalla}',BIB[${i}].archivo,BIB[${i}].titulo)">${(PANTALLAS[b.pantalla]||{}).icono||'▶'} ${mmEsc(b.titulo)}</button>`).join('')||'<span style="font-size:11px;color:var(--text-muted)">(Añade botones en BIBLIOTECA, en multimedia.js)</span>';
   window.BIB=BIBLIOTECA;
-  document.getElementById('mm-destino').innerHTML=Object.entries(PANTALLAS).map(([k,c])=>`<option value="${k}">${c.icono} ${c.nombre}</option>`).join('');
   pintarTablaMM();
   const fp=PANTALLAS[VIDEO_FINAL.pantalla]||{};
   if(VIDEO_FINAL.pantalla!=='tablet') document.getElementById('video-nota').textContent=`Al superar todas las pruebas, este vídeo sale en ${fp.icono} ${fp.nombre} (${fp.sala}). La tablet muestra «Mirad la pantalla» y, cuando el vídeo termina, la frase final. Si el vídeo no carga, la frase sale directamente.`;
