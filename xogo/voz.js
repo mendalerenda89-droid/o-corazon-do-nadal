@@ -182,14 +182,34 @@ export function crearReceptorVoz({ me, guardar }) {
     const a = d && d.ayuda_pantallas;
     if (a && a.ts && a.texto && !ayudaVista.has(a.ts)) {
       ayudaVista.add(a.ts);
-      if (a.voz && Date.now() - a.ts < 30000) leerAyuda(a.texto);
+      if (a.voz && Date.now() - a.ts < 30000) { if (hablaOk) leerAyuda(a.texto); else { pendiente = a.texto; pintarAviso(); } }
     } else if (a && !a.texto && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
     ayudaPrimera = false;
   }
-  function desbloquearHabla() {   // algunos navegadores solo dejan hablar después de un toque
+  // Los navegadores solo dejan hablar después de que alguien toque la página una vez.
+  // Si la pantalla se activó sola (sin toque), se muestra un aviso y la voz se activa con el primer toque o tecla.
+  let hablaOk = !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
+  let aviso = null, pendiente = null;
+  function pintarAviso() {
     if (!window.speechSynthesis) return;
-    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    if (hablaOk) { if (aviso) aviso.remove(); aviso = null; return; }
+    if (aviso) return;
+    aviso = document.createElement("div");
+    aviso.textContent = "🔊 Toca la pantalla una vez para activar la voz";
+    aviso.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:700;padding:10px 18px;border-radius:999px;background:rgba(10,16,32,.85);border:1px solid rgba(226,182,99,.6);color:#F3D58A;font:600 15px Manrope,sans-serif;cursor:pointer";
+    document.body.appendChild(aviso);
   }
+  function desbloquearHabla() {
+    if (!window.speechSynthesis) return;
+    // Solo cuenta como activada si de verdad alguien ha tocado la página (la activación automática no vale)
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { pintarAviso(); return; }
+    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    hablaOk = true; pintarAviso();
+    if (pendiente) { const t = pendiente; pendiente = null; setTimeout(() => leerAyuda(t), 150); }
+  }
+  const alTocar = () => { if (!hablaOk) desbloquearHabla(); };
+  ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, alTocar, { capture: true, passive: true }));
+  setTimeout(pintarAviso, 1500);
   const alCambiarTodo = d => { alCambiar(d); alCambiarAyuda(d); };
   const desbloquearTodo = () => { desbloquear(); desbloquearHabla(); };
   return { alCambiar: alCambiarTodo, desbloquear: desbloquearTodo, leerAyuda };
