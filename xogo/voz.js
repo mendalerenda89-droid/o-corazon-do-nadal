@@ -160,5 +160,37 @@ export function crearReceptorVoz({ me, guardar }) {
     else if ((!v || !v.sesion) && sesionActual) cerrarVivo();
     primera = false;
   }
-  return { alCambiar, desbloquear };
+  // ── Ayuda escrita leída en voz alta (voz del navegador de cada pantalla) ──
+  const ayudaVista = new Set(); let ayudaPrimera = true;
+  const voces = () => (window.speechSynthesis ? speechSynthesis.getVoices() : []);
+  const vozES = () => { const v = voces(); return v.find(x => /^es[-_]ES/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null; };
+  if (window.speechSynthesis) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {}
+  function leerAyuda(texto) {
+    if (!window.speechSynthesis || !texto) return false;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texto);
+      const v = vozES(); if (v) u.voice = v;
+      u.lang = (v && v.lang) || "es-ES"; u.rate = 0.92; u.pitch = 0.95; u.volume = 1;
+      u.onstart = () => bajarVideos();
+      u.onend = u.onerror = () => { if (!audio.srcObject && (audio.paused || !audio.src)) subirVideos(); };
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function alCambiarAyuda(d) {
+    const a = d && d.ayuda_pantallas;
+    if (a && a.ts && a.texto && !ayudaVista.has(a.ts)) {
+      ayudaVista.add(a.ts);
+      if (a.voz && Date.now() - a.ts < 30000) leerAyuda(a.texto);
+    } else if (a && !a.texto && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+    ayudaPrimera = false;
+  }
+  function desbloquearHabla() {   // algunos navegadores solo dejan hablar después de un toque
+    if (!window.speechSynthesis) return;
+    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  }
+  const alCambiarTodo = d => { alCambiar(d); alCambiarAyuda(d); };
+  const desbloquearTodo = () => { desbloquear(); desbloquearHabla(); };
+  return { alCambiar: alCambiarTodo, desbloquear: desbloquearTodo, leerAyuda };
 }

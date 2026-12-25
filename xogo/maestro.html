@@ -333,11 +333,12 @@ textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-
     </div>
     <div class="mm-sub">Lanzar a mano</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="mm-biblio"></div>
-    <div class="mm-sub">Ayuda escrita en las pantallas (proyector, escotilla y gruta)</div>
+    <div class="mm-sub">Ayuda escrita en las pantallas (proyector, escotilla y gruta) · con 🔊 además se lee en voz alta</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">
       <textarea class="msg-input" id="ayuda-texto" maxlength="220" rows="2" placeholder="Escribe una pequeña ayuda para que salga en todas las pantallas..." style="flex:1;min-width:240px;resize:vertical;font-family:inherit"></textarea>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <button class="btn-enviar" onclick="enviarAyuda()">📺 Mostrar en pantallas</button>
+        <button class="btn-enviar" onclick="enviarAyuda(true)">🔊 Mostrar y leer en voz alta</button>
+        <button class="btn-enviar" style="opacity:.85" onclick="enviarAyuda(false)">📺 Solo mostrar</button>
         <button class="btn-borrar" style="width:auto;padding:8px 14px" onclick="quitarAyuda()">✕ Quitar de las pantallas</button>
       </div>
     </div>
@@ -474,7 +475,7 @@ import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/fireb
 import { getFirestore, doc, onSnapshot, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { PANTALLAS, INTRO, AL_RESOLVER, BIBLIOTECA, VIDEO_FINAL, ESPIRITU_ACTIVO, pantallaDe, cronoTranscurridoMs, cronoParar, cronoSeguir } from "./multimedia.js?v=20261220c";
-import { crearEmisorVoz } from "./voz.js?v=20261223";
+import { crearEmisorVoz } from "./voz.js?v=20261225";
 
 // ══════════════════════════════════════════════
 // PRUEBAS — edita las respuestas aquí O en el
@@ -536,11 +537,11 @@ vozWalkie.addEventListener('pointerdown',vozIni);
 vozWalkie.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ── Ayuda escrita en las pantallas ──
-window.enviarAyuda=async function(){
+window.enviarAyuda=async function(leer){
   const t=document.getElementById('ayuda-texto').value.trim();
   if(!t){alert('Escribe primero la ayuda.');return;}
-  await guardar({ayuda_pantallas:{texto:t,ts:Date.now()}});
-  addLog('info',`📺 Ayuda en pantallas: <em>${t.replace(/</g,'&lt;')}</em>`);
+  await guardar({ayuda_pantallas:{texto:t,ts:Date.now(),voz:!!leer}});
+  addLog('info',`${leer?'🔊':'📺'} Ayuda en pantallas${leer?' (leída en voz alta)':''}: <em>${t.replace(/</g,'&lt;')}</em>`);
 };
 window.quitarAyuda=async function(){
   await guardar({ayuda_pantallas:{texto:'',ts:Date.now()}});
